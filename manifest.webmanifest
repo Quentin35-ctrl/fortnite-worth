@@ -1,0 +1,10 @@
+{
+  "name": "Fortnite Worth",
+  "short_name": "Fortnite Worth",
+  "description": "Estime la valeur de ta collection Fortnite.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#1677ff"
+}
