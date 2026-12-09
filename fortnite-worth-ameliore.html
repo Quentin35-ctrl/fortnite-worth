@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estimateur de compte Fortnite - version test</title>
+
+<!-- Bibliothèque Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Connexion Supabase -->
+<script>
+const SUPABASE_URL = 'https://ifuluisexqbjaijwkbwo.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_gcm4MGxi1syzir4AgWI1VQ_XjI901Wa';
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+</script>
+
+<style>
+:root{color-scheme:dark;--bg:#0e1020;--card:#171a30;--line:#2a2f52;--txt:#e9ebff;--mut:#9aa0c8;--acc:#7c5cff;--ok:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:1.5rem}
+h2{margin:0 0 10px;font-size:1.05rem}
+.sub{color:var(--mut);margin:0 0 12px}
+#banner{padding:8px 12px;border-radius:8px;background:#22264a;font-size:.85rem;margin-bottom:14px}
+#banner.demo{background:#4a2a1a;color:#ffd9b0}
+.layout{display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.side{position:sticky;top:16px}
+.tabs,.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+button{font:inherit}
+.tab,.btn{background:#22264a;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.tab.active{background:var(--acc);border-color:var(--acc)}
+.btn:hover,.tab:hover{border-color:var(--acc)}
+.n{opacity:.6;font-size:.75rem}
+.o{color:var(--ok);font-size:.75rem}
+.tab.active .o{color:#fff}
+input,select{background:#101328;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.9rem}
+input[type=search]{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.item{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#101328;cursor:pointer;padding:0;text-align:left;color:var(--txt)}
+.item img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ph{display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;letter-spacing:1px}
+.nm{font-size:.7rem;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.on{border-color:var(--ok)}
+.item.on::after{content:'OK';position:absolute;top:4px;right:4px;background:var(--ok);color:#06210f;padding:1px 5px;border-radius:6px;font-weight:800;font-size:.65rem}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}
+.form .full{grid-column:1/-1}
+.big{font-size:2.2rem;font-weight:800}
+.range{color:var(--mut);margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:.88rem;border-bottom:1px dashed var(--line)}
+.muted{color:var(--mut);font-size:.78rem}
+.top li{font-size:.82rem;margin-bottom:4px}
+:root{color-scheme:dark;--bg:#0e1020;--card:#171a30;--line:#2a2f52;--txt:#e9ebff;--mut:#9aa0c8;--acc:#7c5cff;--ok:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:1.5rem}h2{margin:0 0 10px;font-size:1.05rem}
+.sub{color:var(--mut);margin:0 0 12px}
+#banner{padding:8px 12px;border-radius:8px;background:#22264a;font-size:.85rem;margin-bottom:14px}
+#banner.demo{background:#4a2a1a;color:#ffd9b0}
+.layout{display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.side{position:sticky;top:16px}
+.tabs,.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+button{font:inherit}
+.tab,.btn{background:#22264a;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.tab.active{background:var(--acc);border-color:var(--acc)}.btn:hover,.tab:hover{border-color:var(--acc)}
+.n{opacity:.6;font-size:.75rem}.o{color:var(--ok);font-size:.75rem}.tab.active .o{color:#fff}
+input,select{background:#101328;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.9rem}
+input[type=search]{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.item{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#101328;cursor:pointer;padding:0;text-align:left;color:var(--txt)}
+.item img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ph{display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;color:var(--mut);font-size:.68rem;font-weight:600;letter-spacing:0}
+.nm{font-size:.7rem;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.on{border-color:var(--ok)}
+.item.on::after{content:'OK';position:absolute;top:4px;right:4px;background:var(--ok);color:#06210f;padding:1px 5px;border-radius:6px;font-weight:800;font-size:.65rem}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}
+.form .full{grid-column:1/-1}
+.big{font-size:2.2rem;font-weight:800}.range{color:var(--mut);margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:.88rem;border-bottom:1px dashed var(--line)}
+.muted{color:var(--mut);font-size:.78rem}.top li{font-size:.82rem;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Estimateur de compte Fortnite <small class="muted">(version test)</small></h1>
+  <p class="sub">Cochez tout ce que vous possédez (skins, pioches, danses, voitures, instruments, Jam Tracks, LEGO, Fall Guys...), puis renseignez les donnees du compte.</p>
+  <div id="banner">Chargement du catalogue complet...</div>
+  <div class="layout">
+    <main>
+      <section class="card">
+        <h2>1. Vos cosmétiques (<span id="ownedCount">0</span> cochés)</h2>
+        <div class="tabs" id="tabs"></div>
+        <div class="filters">
+          <input type="search" id="q" placeholder="Rechercher un nom...">
+          <select id="rar"></select>
+          <select id="chap"></select>
+          <select id="seas"></select>
+        </div>
+        <div class="filters">
+          <button class="btn" id="all">Tout cocher (filtre actuel)</button>
+          <button class="btn" id="none">Tout décocher (filtre actuel)</button>
+          <label class="muted"><input type="checkbox" id="only"> Seulement mes objets</label>
+          <span class="muted" id="nres"></span>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p style="text-align:center"><button class="btn" id="more" hidden></button></p>
+      </section>
+      <section class="card">
+        <h2>2. Données du compte</h2>
+        <div class="form" id="form"></div>
+      </section>
+    </main>
+    <aside class="side">
+      <div class="card">
+        <h2>Valeur estimée</h2>
+        <div class="big" id="total">0 €</div>
+        <div class="range" id="range"></div>
+        <div id="rows"></div>
+        <p class="muted" id="face"></p>
+        <h2 style="margin-top:14px">Objets les plus valorisés</h2>
+        <ol class="top" id="top"></ol>
+        <p><button class="btn" id="png">Télécharger la carte (PNG)</button></p>
+        <p class="muted">Estimation indicative basée sur des coefficients heuristiques. Les exclusivités sont déclarées manuellement et leurs bonus restent approximatifs. Ce résultat n’est pas un prix garanti. Projet non affilié à Epic Games.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+<section class="card">
+  <h2>Mon compte Fortnite Worth</h2>
+  <div class="filters">
+    <input id="authEmail" type="email" placeholder="Adresse e-mail">
+    <input id="authPassword" type="password" placeholder="Mot de passe">
+    <button class="btn" id="signUp">Créer un compte</button>
+    <button class="btn" id="signIn">Se connecter</button>
+    <button class="btn" id="signOut">Se déconnecter</button>
+  </div>
+  <p class="muted" id="authStatus">Non connecté : vos données restent enregistrées sur cet appareil.</p>
+</section>
+<script>
+'use strict';
+/* ========== Logique d'estimation ========== */
+const DAY=864e5, has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const fin=(n,f=0)=>typeof n==='number'&&isFinite(n)?n:f, clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const ts=d=>{if(typeof d!=='string')return null;const t=new Date(d).getTime();return isFinite(t)?t:null};
+const CFG={vb:8.99/1000,resale:.3,held:.7,bp:2.5,lvl:.04,win:.03,winCap:150,low:.7,high:1.35};
+// [libelle, couleur, palier de prix, multiplicateur de serie (si serie)]
+const RM={common:['Commun','#b1b1b1','common'],uncommon:['Peu commun','#69bb1e','uncommon'],rare:['Rare','#2cc1ff','rare'],epic:['Épique','#b34df0','epic'],legendary:['Légendaire','#f5a623','legendary'],mythic:['Mythique','#ffd24a','legendary'],
+marvel:['Marvel','#ed1d24','legendary',1.1],dc:['DC','#2e6bff','epic',1.1],icon:['Icon','#37e0ff','epic',1.1],starwars:['Star Wars','#ffe81f','legendary',1.1],gaminglegends:['Gaming Legends','#8a5bff','epic',1.1],frozen:['Frozen','#8fe3ff','epic',1.1],lava:['Lava','#ff6a1a','epic',1.1],dark:['Dark','#c13bff','epic',1.1],slurp:['Slurp','#18d6c8','epic',1.1],shadow:['Shadow','#8b8b99','epic',1.1],platform:['Platform','#6f8cff','rare',1.05]};
+const AL={dcu:'dc',creatorcollab:'icon',columbus:'starwars',cube:'dark',gaming:'gaminglegends',exotic:'legendary',transcendent:'mythic'};
+const meta=id=>typeof id==='string'&&has(RM,id)?RM[id]:null;
+function normR(raw){const k=String(raw??'').toLowerCase().replace(/[^a-z]/g,'').replace(/^efortrarity/,'').replace(/series$/,'');if(!k)return null;if(has(RM,k))return k;if(has(AL,k))return AL[k];return null}
+function classify(rv,rb,sv,sb){let r=normR(rv)||normR(rb),s=normR(sb)||normR(sv);if(s&&!RM[s][3])s=null;if(r&&RM[r][3]){s=s||r;r=null}if(!r)r=s?RM[s][2]:'rare';return{rarity:r,series:s||null}}
+const colorOf=i=>(meta(i.series)||meta(i.rarity)||RM.rare)[1];
+const TIER=['common','uncommon','rare','epic','legendary'];
+// Prix boutique approximatifs (V-Bucks) par categorie et palier de rarete
+const DEF=[200,300,500,800,1200];
+const GRID={outfit:[500,800,1200,1500,2000],pickaxe:[200,500,800,1200,1500],glider:[200,500,800,1200,1500],backpack:[200,200,500,800,1200],emote:[200,200,500,800,800],wrap:[200,300,500,800,800],
+contrail:[100,200,300,500,500],spray:[50,100,100,200,200],emoji:[50,100,100,200,200],loadingscreen:[100,100,200,300,500],music:[200,200,300,500,500],toy:[200,200,500,500,800],pet:[200,300,500,800,1200],petcarrier:[200,300,500,800,800],shoe:[300,500,600,800,1000],battlebus:[500,500,800,1200,1500],bannertoken:[50,50,100,100,200],
+cars:[800,800,1200,1500,1500],instruments:[500,500,800,1200,1500],tracks:[500,500,500,500,500],lego:[800,1000,1200,1500,1500],legoKits:[500,500,800,1200,1500],beans:[300,500,800,1200,1500]};
+const price=i=>(has(GRID,i.type)?GRID[i.type]:DEF)[TIER.indexOf((meta(i.rarity)||meta(i.series)||RM.rare)[2])]||0;
+const EX={'renegade raider':25,'black knight':12,'sparkle specialist':10,'galaxy':8,'ikonik':8,'travis scott':8,'honor guard':7,'aerial assault trooper':6,'the reaper':6,'the visitor':5,'dark voyager':5,'omega':4,'take the l':3};
+const ERAS=[['c1_early','Chapitre 1 - Saisons 1 à 5',1.2],['c1_late','Chapitre 1 - Saisons 6 à X',1.12],['c2','Chapitre 2',1.06],['c3','Chapitre 3',1.03],['c4plus','Chapitre 4 ou plus recent',1]];
+// Édition du jeu (critere PlayerAuctions) : bonus forfaitaire estime en euros
+const EDS=[['free','Battle Royale (gratuit)',0],['stw','Save the World - édition standard',8],['stw_pro','Save the World - Deluxe / Ultimate / Limited',15],['founder','Pack du Fondateur (Save the World)',35]];
+function val(i,now=Date.now()){
+  const vb=price(i),base=vb*CFG.vb*CFG.resale,key=String(i.name||'').trim().toLowerCase();
+  const ls=ts(i.lastSeen),ad=ts(i.added);let m=1,why='Prix standard';
+  if(has(EX,key)){m=EX[key];why='Exclusivité reconnue'}
+  else if(ls===null){if(ad!==null&&now-ad<180*DAY)why='Ajouté récemment';else if(+i.chapter===1){m=3;why='Jamais en boutique (Chapitre 1)'}else{m=1.8;why='Jamais en boutique'}}
+  else{const y=Math.max(0,(now-ls)/(365*DAY));m=1+Math.min(y,3)*.25;why=y>=1?'Absent de la boutique depuis '+y.toFixed(1)+' an(s)':'Récent en boutique';const n=fin(i.shopCount);if(n>0&&n<=2&&y>=1){m*=1.3;why+=' / très rare en boutique'}}
+  const sm=meta(i.series);if(sm&&sm[3])m*=sm[3];m=clamp(fin(m,1),1,40);
+  return{item:i,value:fin(base*m),mult:m,why,vb};
+}
+// Champs numeriques : [max, decimal]
+const LIM={level:[1e4,0],vbucks:[1e7,0],wins:[1e5,0],bp:[200,0],bpTier:[200,0],platformExclusive:[500,0],twitchPrime:[100,0],earlyAccess:[100,0],promo:[500,0]};
+const FIELDS=[['level','Niveau global'],['vbucks','V-Bucks disponibles'],['wins','Victoires (Top 1)'],['bp','Passes de Combat complétés'],['bpTier','Palier du Pass actuel / meilleur palier'],['platformExclusive','Cosmétiques exclusifs à une plateforme'],['twitchPrime','Cosmétiques Twitch Prime'],['earlyAccess','Cosmétiques d’accès anticipé'],['promo','Cosmétiques promotionnels limités']];
+const san=v=>String(v??'').replace(/\D/g,'').slice(0,10);
+const num=(v,max)=>{const n=parseInt(String(v??'').replace(/[\s\u00A0\u202F]/g,''),10);return isFinite(n)?clamp(n,0,max):0};
+const fmt=n=>String(Math.round(Math.max(0,fin(n)))).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0');
+const eur=n=>fmt(n)+' €';
+function estimate(list,st){
+  const era=ERAS.find(e=>e[0]===st.era)||ERAS[4],ed=EDS.find(e=>e[0]===st.edition)||EDS[0],d=list.map(i=>val(i)).sort((a,b)=>b.value-a.value);
+  const cos=d.reduce((s,x)=>s+x.value,0)*era[2],vb=st.vbucks*CFG.vb*CFG.held,bp=st.bp*CFG.bp+(st.bpTier||0)*.04,
+    exclusive=(st.platformExclusive||0)*1.5+(st.twitchPrime||0)*2+(st.earlyAccess||0)*1.5+(st.promo||0),
+    sv=st.level*CFG.lvl+Math.min(st.wins*CFG.win,CFG.winCap),edv=ed[2];
+  const total=Math.max(0,fin(cos+vb+bp+exclusive+sv+edv));
+  return{total,low:total*CFG.low,high:total*CFG.high,cos,vb,bp,exclusive,sv,edv,era:era[2],face:d.reduce((s,x)=>s+x.vb,0),top:d.slice(0,5)};
+}
+
+/* ========== Données : catalogue complet via Fortnite-API.com ========== */
+const LABELS={outfit:'Skins',backpack:'Sacs à dos',pickaxe:'Pioches',glider:'Planeurs',contrail:'Traînées',emote:'Danses / Emotes',spray:'Sprays',emoji:'Émoticônes',wrap:'Revêtements',loadingscreen:'Écrans de chargement',music:'Musiques de lobby',toy:'Jouets',pet:'Compagnons',petcarrier:'Porte-compagnons',shoe:'Chaussures',battlebus:'Bus de combat',bannertoken:'Bannières',cosmeticvariant:'Variantes de style',sidekick:'Accompagnons',cars:'Carrosseries',cardecal:'Décalcomanies',carwheel:'Roues',carboost:'Propulseurs',cartrail:'Traînées de voiture',instruments:'Instruments',tracks:'Jam Tracks',lego:'Cosmétiques LEGO',legoKits:'Kits LEGO',beans:'Fall Guys (Beans)',other:'Autres'};
+const ORDER=Object.keys(LABELS);
+const catLabel=k=>LABELS[k]||(k.charAt(0).toUpperCase()+k.slice(1));
+const API='https://fortnite-api.com/v2/cosmetics';
+const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):null;
+const str=v=>typeof v==='string'&&v.trim()?v.trim():null;
+const pretty=s=>String(s).replace(/^[A-Za-z]+_\d*_?/,'').replace(/[_-]+/g,' ').trim()||String(s);
+async function getJ(path){const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);try{const r=await fetch(API+path+'?language=en',{signal:c.signal});if(!r.ok)throw new Error(r.status);const j=await r.json();return j?.data}finally{clearTimeout(t)}}
+async function getAll(){
+  try{const d=await getJ('');if(d&&typeof d==='object'&&!Array.isArray(d)&&Object.values(d).some(Array.isArray))return d}catch{}
+  const parts={br:'/br',cars:'/cars',instruments:'/instruments',tracks:'/tracks',lego:'/lego',legoKits:'/lego/kits',beans:'/beans'},out={};
+  await Promise.all(Object.entries(parts).map(async([k,p])=>{try{const d=await getJ(p);if(Array.isArray(d))out[k]=d}catch{}}));
+  if(!Object.keys(out).length)throw new Error('vide');return out;
+}
+function canonicalType(c,key){
+  const raw=String(c?.type?.value||c?.type?.backendValue||'').toLowerCase().replace(/[^a-z]/g,'');
+  const aliases={car:'cars',carbody:'cars',vehicle:'cars',cardecal:'cardecal',carwheel:'carwheel',carboost:'carboost',cartrail:'cartrail',
+    guitar:'instruments',bass:'instruments',drums:'instruments',keytar:'instruments',microphone:'instruments',
+    sidekick:'sidekick',companion:'sidekick',kick:'shoe',shoes:'shoe',building:'legoKits',decoration:'legoKits'};
+  if(aliases[raw])return aliases[raw];
+  if(key==='br')return raw||'other';
+  return key;
+}
+function norm(c,key){
+  const id=str(c?.id)||str(c?.cosmeticId);if(!id)return null;
+  const type=canonicalType(c,key);
+  const title=str(c?.title),name=str(c?.name)||(title?title+(str(c?.artist)?' - '+str(c.artist):''):null)||pretty(str(c?.cosmeticId)||id);
+  if(/^(tbd|null)$/i.test(name))return null;
+  const im=c?.images||{},icon=str(im.smallIcon)||str(im.icon)||str(im.small)||str(im.large)||str(im.featured)||str(im.wide)||str(c?.albumArt)||null;
+  const h=(Array.isArray(c?.shopHistory)?c.shopHistory:[]).map(day).filter(Boolean).sort();
+  const ch=parseInt(c?.introduction?.chapter,10),se=c?.introduction?.season;
+  const k=classify(c?.rarity?.value,c?.rarity?.backendValue,c?.series?.value,c?.series?.backendValue);
+  return{uid:type+':'+id,id,type,name,icon,rarity:k.rarity,series:k.series,chapter:ch>0?ch:null,season:se!=null&&String(se).trim()?String(se).trim():null,added:day(c?.added),lastSeen:h.length?h[h.length-1]:null,shopCount:h.length};
+}
+function build(data){const seen=new Set(),list=[];for(const[k,arr]of Object.entries(data)){if(!Array.isArray(arr))continue;for(const c of arr){const it=norm(c,k);if(it&&!seen.has(it.uid)){seen.add(it.uid);list.push(it)}}}return list}
+const DEMO=[
+['Renegade Raider','outfit','rare',1,'1',null],['Black Knight','outfit','legendary',1,'2',null],['Galaxy','outfit','epic',1,'7',null],['Ikonik','outfit','legendary',1,'8',null],['Travis Scott','outfit','legendary',2,'2','2020-04-24'],
+['Skull Trooper','outfit','epic',1,'1','2023-10-20'],['Floss','emote','rare',1,'3','2021-05-02'],['Take the L','emote','epic',1,'3',null],['AC/DC','pickaxe','rare',1,'1','2021-01-01'],
+['Classic Glider','glider','uncommon',1,'1','2022-02-02'],['Octane','cars','epic',2,'5','2023-03-01'],['Rock Star - Example Artist','tracks','rare',3,'1','2024-01-10'],['Electric Guitar','instruments','epic',3,'2','2024-05-05']
+].map((d,k)=>({uid:d[1]+':demo'+k,id:'demo'+k,name:d[0],type:d[1],rarity:d[2],series:null,chapter:d[3],season:d[4],lastSeen:d[5],shopCount:d[5]?2:0,added:'2018-01-01',icon:null}));
+
+/* ========== Etat + interface ========== */
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],byId=new Map(),owned=new Set(),cat='outfit',cats=[],limit=150,last=null;
+const PAGE=150,store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+
+function setItems(list,msg,demo){
+  items=list.map(i=>({...i,_v:val(i).value}));byId=new Map(items.map(i=>[i.uid,i]));
+  const c={};items.forEach(i=>c[i.type]=(c[i.type]||0)+1);
+  cats=Object.keys(c).sort((a,b)=>{const x=ORDER.indexOf(a),y=ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b)}).map(k=>[k,catLabel(k),c[k]]);
+  if(!cats.some(x=>x[0]===cat))cat=cats[0]?cats[0][0]:'';
+  const b=$('#banner');b.textContent=msg+(demo?'':' Détail : '+cats.map(x=>x[1]+' '+x[2]).join(' / ')+'.');b.className=demo?'demo':'';
+  const pr=new Set(items.flatMap(i=>[i.rarity,i.series]));
+  $('#rar').innerHTML='<option value="">Toutes raretés</option>'+Object.keys(RM).filter(k=>pr.has(k)).map(k=>`<option value="${k}">${RM[k][0]}</option>`).join('');
+  const chs=[...new Set(items.map(i=>i.chapter).filter(Boolean))].sort((a,b)=>a-b);
+  $('#chap').innerHTML='<option value="">Tous chapitres</option>'+chs.map(c=>`<option value="${c}">Chapitre ${c}</option>`).join('');
+  fillSeasons();render();calc();
+}
+function fillSeasons(){
+  const ch=$('#chap').value,s=ch?[...new Set(items.filter(i=>String(i.chapter)===ch&&i.season).map(i=>i.season))].sort((a,b)=>(parseInt(a,10)||99)-(parseInt(b,10)||99)):[];
+  $('#seas').innerHTML='<option value="">Toutes saisons</option>'+s.map(x=>`<option value="${esc(x)}">Saison ${esc(x)}</option>`).join('');$('#seas').disabled=!ch;
+}
+async function load(){
+  try{
+    const list=build(await getAll());if(!list.length)throw 0;
+    setItems(list,'Catalogue complet en direct : '+list.length+' cosmétiques (Fortnite-API.com).',false);
+  }catch{
+    setItems(DEMO,'Mode démo : impossible de joindre Fortnite-API.com (hors ligne ou bloqué). Données d\'exemple uniquement.',true);
+  }
+}
+function filtered(){
+  const n=$('#q').value.trim().toLowerCase(),r=$('#rar').value,ch=$('#chap').value,se=$('#seas').value,only=$('#only').checked;
+  return items.filter(i=>i.type===cat&&(!r||i.rarity===r||i.series===r)&&(!ch||String(i.chapter)===ch)&&(!se||i.season===se)&&(!n||i.name.toLowerCase().includes(n))&&(!only||owned.has(i.uid))).sort((a,b)=>b._v-a._v);
+}
+function renderTabs(){
+  const own={};owned.forEach(id=>{const i=byId.get(id);if(i)own[i.type]=(own[i.type]||0)+1});
+  $('#tabs').innerHTML=cats.map(([k,l,n])=>`<button class="tab${k===cat?' active':''}" data-cat="${esc(k)}">${esc(l)} <span class="n">${n}</span>${own[k]?` <span class="o">+${own[k]}</span>`:''}</button>`).join('');
+}
+function render(){
+  const f=filtered();$('#nres').textContent=f.length+' résultats';
+  $('#grid').innerHTML=f.slice(0,limit).map(i=>{const c=colorOf(i);return`<button class="item${owned.has(i.uid)?' on':''}" data-id="${esc(i.uid)}" title="${esc(i.name)}" style="box-shadow:inset 0 -3px 0 ${c}">${i.icon?`<img src="${esc(i.icon)}" alt="" loading="lazy">`:`<div class="ph" style="background:${c}22;color:${c}">Image indisponible</div>`}<div class="nm">${esc(i.name)}</div></button>`}).join('')||'<p class="muted">Aucun objet ne correspond aux filtres.</p>';
+  const m=$('#more');m.hidden=f.length<=limit;m.textContent='Afficher plus ('+(f.length-limit)+' restants)';renderTabs();
+}
+function readStats(){const s={era:$('#era').value,edition:$('#ed').value};FIELDS.forEach(([k])=>{s[k]=num($('#f_'+k).value,LIM[k][0])});return s}
+function calc(){
+  const list=[...owned].map(id=>byId.get(id)).filter(Boolean);$('#ownedCount').textContent=list.length;
+  const r=last=estimate(list,readStats());
+  $('#total').textContent=eur(r.total);$('#range').textContent='Fourchette : '+eur(r.low)+' - '+eur(r.high);
+  $('#rows').innerHTML=[['Cosmétiques (x'+r.era+' ancienneté)',r.cos],['Édition du jeu',r.edv],['V-Bucks dispo',r.vb],['Passes de Combat / progression',r.bp],['Exclusivités déclarées',r.exclusive],['Niveau / victoires',r.sv]].map(([l,v])=>`<div class="row"><span>${l}</span><b>${eur(v)}</b></div>`).join('');
+  $('#face').textContent='Valeur boutique cumulée des objets cochés : '+fmt(r.face)+' V-Bucks.';
+  $('#top').innerHTML=r.top.map(t=>`<li><b>${esc(t.item.name)}</b> - ${eur(t.value)} <span class="muted">(x${t.mult.toFixed(2)} / ${esc(t.why)})</span></li>`).join('')||'<li class="muted">Cochez des cosmétiques.</li>';
+}
+async function save(){
+  store.set('fn-test2-owned',[...owned]);
+
+  const s={
+    era:$('#era').value,
+    edition:$('#ed').value
+  };
+
+  FIELDS.forEach(([k])=>s[k]=$('#f_'+k).value);
+  store.set('fn-test2-stats',s);
+
+  const {data:{user}} = await supabaseClient.auth.getUser();
+
+  if(user){
+    const {error} = await supabaseClient
+      .from('user_data')
+      .upsert({
+        user_id:user.id,
+        owned:[...owned],
+        stats:s,
+        updated_at:new Date().toISOString()
+      });
+
+    if(error){
+      console.error(error);
+      $('#authStatus').textContent =
+        'Erreur lors de la sauvegarde en ligne.';
+    }else{
+      $('#authStatus').textContent =
+        'Connecté : collection sauvegardée en ligne.';
+    }
+  }
+}
+
+// Formulaire
+$('#form').innerHTML=FIELDS.map(([k,l])=>`<label>${l}<input id="f_${k}" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>`).join('')+
+ `<label>Création du compte<select id="era">${ERAS.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('')}</select></label>`+
+ `<label>Édition du jeu<select id="ed">${EDS.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('')}</select></label>`;
+FIELDS.forEach(([k])=>$('#f_'+k).addEventListener('input',e=>{const v=san(e.target.value);if(v!==e.target.value)e.target.value=v;calc();save()}));
+['#era','#ed'].forEach(s=>$(s).addEventListener('change',()=>{calc();save()}));
+{const o=store.get('fn-test2-owned');if(Array.isArray(o))owned=new Set(o.filter(x=>typeof x==='string'));
+ const s=store.get('fn-test2-stats');if(s&&typeof s==='object'){FIELDS.forEach(([k])=>{if(typeof s[k]==='string')$('#f_'+k).value=san(s[k])});if(ERAS.some(e=>e[0]===s.era))$('#era').value=s.era;if(EDS.some(e=>e[0]===s.edition))$('#ed').value=s.edition}}
+
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const id=b.dataset.id;
+  owned.has(id)?owned.delete(id):owned.add(id);b.classList.toggle('on');calc();save();
+  if($('#only').checked)render();else renderTabs()});
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;cat=t.dataset.cat;limit=PAGE;render()});
+['#q','#rar','#seas','#only'].forEach(s=>$(s).addEventListener('input',()=>{limit=PAGE;render()}));
+$('#chap').addEventListener('input',()=>{fillSeasons();limit=PAGE;render()});
+$('#more').addEventListener('click',()=>{limit+=PAGE;render()});
+$('#all').addEventListener('click',()=>{filtered().forEach(i=>owned.add(i.uid));render();calc();save()});
+$('#none').addEventListener('click',()=>{filtered().forEach(i=>owned.delete(i.uid));render();calc();save()});
+
+// Export image (carte texte)
+$('#png').addEventListener('click',()=>{
+  const r=last||estimate([],readStats()),c=document.createElement('canvas');c.width=680;c.height=420;const x=c.getContext('2d');
+  x.fillStyle='#171a30';x.fillRect(0,0,680,420);x.strokeStyle='#7c5cff';x.lineWidth=4;x.strokeRect(2,2,676,416);
+  x.fillStyle='#9aa0c8';x.font='bold 15px system-ui,sans-serif';x.fillText('VALEUR DE MON COMPTE FORTNITE',28,44);
+  x.fillStyle='#fff';x.font='bold 64px system-ui,sans-serif';x.fillText(eur(r.total),28,118);
+  x.fillStyle='#9aa0c8';x.font='18px system-ui,sans-serif';x.fillText('Fourchette : '+eur(r.low)+' - '+eur(r.high),28,150);
+  x.fillText($('#ownedCount').textContent+' cosmétiques / '+fmt(r.face)+' V-Bucks',28,180);
+  r.top.slice(0,3).forEach((t,k)=>{const y=232+k*48;x.fillStyle='#fff';x.font='bold 20px system-ui,sans-serif';x.fillText(t.item.name.slice(0,34),28,y);
+    x.fillStyle='#9aa0c8';x.font='14px system-ui,sans-serif';x.fillText(t.why.slice(0,60),28,y+20);
+    x.fillStyle='#3ddc97';x.font='bold 20px system-ui,sans-serif';x.textAlign='right';x.fillText(eur(t.value),652,y);x.textAlign='left'});
+  x.fillStyle='#6c7299';x.font='12px system-ui,sans-serif';x.textAlign='center';x.fillText('Estimation indicative / non affilié à Epic Games',340,402);
+  c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='estimation-fortnite.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+});
+
+render();calc();load();
+// Restaurer une session existante au démarrage
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error('Erreur de session :', error);
+    return;
+  }
+
+  if (data.session) {
+    loadCloudData();
+  }
+});
+// Création de compte
+$('#signUp').addEventListener('click',async()=>{
+  const email=$('#authEmail').value.trim();
+  const password=$('#authPassword').value;
+
+  const {error}=await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  $('#authStatus').textContent=error
+    ? error.message
+    : 'Inscription effectuée. Vérifie ton e-mail si une confirmation est demandée.';
+});
+
+// Connexion
+$('#signIn').addEventListener('click',async()=>{
+  const email=$('#authEmail').value.trim();
+  const password=$('#authPassword').value;
+
+  const {error}=await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    $('#authStatus').textContent=error.message;
+    return;
+  }
+
+  await loadCloudData();
+});
+
+// Déconnexion
+$('#signOut').addEventListener('click',async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+
+  $('#authStatus').textContent=error
+    ? error.message
+    : 'Déconnecté. Tes données locales sont conservées.';
+});
+
+// Chargement des données depuis Supabase
+async function loadCloudData(){
+  try {
+    const { data: { user }, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError) throw authError;
+    if (!user) return;
+
+    const { data, error } = await supabaseClient
+      .from('user_data')
+      .select('owned,stats')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (data) {
+      owned = new Set(
+        Array.isArray(data.owned) ? data.owned : []
+      );
+
+      if (data.stats) {
+        FIELDS.forEach(([k]) => {
+          if (data.stats[k] !== undefined) {
+            $('#f_'+k).value = san(data.stats[k]);
+          }
+        });
+
+        if (ERAS.some(e => e[0] === data.stats.era)) {
+          $('#era').value = data.stats.era;
+        }
+
+        if (EDS.some(e => e[0] === data.stats.edition)) {
+          $('#ed').value = data.stats.edition;
+        }
+      }
+
+      render();
+      calc();
+
+      $('#authStatus').textContent =
+        'Connecté : collection récupérée depuis le cloud.';
+    } else {
+      $('#authStatus').textContent =
+        'Connecté : aucune collection en ligne pour le moment.';
+
+      await save();
+    }
+
+  } catch (error) {
+    console.error('Erreur de chargement Supabase :', error);
+    $('#authStatus').textContent =
+      'Erreur lors du chargement des données.';
+  }
+}
+
+</script>
+</body>
+</html>
