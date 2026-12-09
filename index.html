@@ -474,5 +474,14 @@ async function loadCloudData(){
 }
 
 </script>
+    <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .then(() => console.log("Fortnite Worth : service worker activé"))
+      .catch((error) => console.error("Erreur service worker :", error));
+  });
+}
+</script>
 </body>
 </html>
