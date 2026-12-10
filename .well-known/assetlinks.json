@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.fortnite_worth.twa",
+        "sha256_cert_fingerprints": ["2A:FC:A1:8F:01:DB:18:32:B6:5A:75:11:A9:C6:3E:34:86:8A:4E:6F:52:F0:E1:23:C1:30:F0:1A:FC:9C:7F:DD"]
+      }
+    }]
