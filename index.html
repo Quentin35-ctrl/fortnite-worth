@@ -698,9 +698,14 @@ function renderTabs(){
 function render(){
   const f=filtered();$('#nres').textContent=f.length+' résultats';
   const queryTxt=$('#q').value.trim();
+  const hasAnyFilter=Boolean(
+    queryTxt||$('#rar').value||$('#chap').value||$('#seas').value||
+    $('#only').checked||$('#onlyFav').checked||$('#onlyWish').checked||
+    neverShopOnly||eventOnly
+  );
   const emptyHtml=queryTxt
     ?`<div class="empty-box"><div><strong>Cosmétique inconnu ou arrive bientôt</strong> pour « ${esc(queryTxt)} ».</div><div class="muted" style="margin:6px 0 10px">Vérifiez l'orthographe, actualisez le catalogue ou réinitialisez les filtres.</div><button type="button" class="btn" id="resetFiltersEmpty">Réinitialiser les filtres</button></div>`
-    :`<div class="empty-box"><div>Aucun objet ne correspond aux filtres actifs.</div><button type="button" class="btn" id="resetFiltersEmpty" style="margin-top:8px">Réinitialiser les filtres</button></div>`;
+    :`<div class="empty-box"><div>${hasAnyFilter?'Aucun objet ne correspond aux filtres actifs.':'Aucun cosmétique dans cette catégorie.'}</div>${hasAnyFilter?'<button type="button" class="btn" id="resetFiltersEmpty" style="margin-top:8px">Réinitialiser les filtres</button>':''}</div>`;
   $('#grid').innerHTML=f.slice(0,limit).map(i=>{
     const c=colorOf(i);
     const isFav=favs.has(i.uid);
