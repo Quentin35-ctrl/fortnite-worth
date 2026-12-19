@@ -1,128 +1,354 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="neon">
 <head>
-    <link rel="manifest" href="/manifest.webmanifest">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fortnite Worth - Estimateur de compte Fortnite</title>
-
-<!-- Bibliothèque Supabase -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<!-- Connexion Supabase -->
-<script>
-const SUPABASE_URL = 'https://ifuluisexqbjaijwkbwo.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_gcm4MGxi1syzir4AgWI1VQ_XjI901Wa';
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
-</script>
-
+<title>FN Worth — Estimateur gratuit de compte FN</title>
+<meta name="description" content="Estimez gratuitement la valeur de votre compte FN : skins, pioches, planeurs, voitures, instruments, LEGO, statistiques et export en image.">
+<meta name="theme-color" content="#0e1020">
+<meta name="google-site-verification" content="DEAitWWCIqX0aUvYFfsEMOdJI4armgjvt85H2HbjApw" />
+<meta property="og:title" content="FN Worth — Estimateur gratuit de compte FN">
+<meta property="og:description" content="Cochez vos cosmétiques et estimez la valeur de votre compte FN gratuitement et sans inscription.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <style>
-:root{color-scheme:dark;--bg:#0e1020;--card:#171a30;--line:#2a2f52;--txt:#e9ebff;--mut:#9aa0c8;--acc:#7c5cff;--ok:#3ddc97}
+:root{
+  color-scheme:dark;
+  --bg:#0e1020;--card:#171a30;--card2:#101328;--line:#2a2f52;--txt:#e9ebff;--mut:#9aa0c8;--acc:#7c5cff;--ok:#3ddc97;--badge-txt:#06210f;
+}
+html[data-theme="classic"]{
+  --bg:#0b1320;--card:#132035;--card2:#0c1626;--line:#243b5e;--txt:#eef4ff;--mut:#9bb0cf;--acc:#2b7fff;--ok:#22c55e;--badge-txt:#052010;
+}
+html[data-theme="og"]{
+  --bg:#161024;--card:#231938;--card2:#181028;--line:#3d2b63;--txt:#f6f0ff;--mut:#b9a8dc;--acc:#ff4fd8;--ok:#38f2af;--badge-txt:#082219;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif;transition:background .2s,color .2s;overflow-x:hidden}
+#appRoot{transform-origin:top left}
 .wrap{max-width:1320px;margin:0 auto;padding:20px}
-h1{margin:0 0 4px;font-size:1.5rem}
-h2{margin:0 0 10px;font-size:1.05rem}
+@media(max-width:600px){.wrap{padding:12px}}
+h1{margin:0 0 4px;font-size:1.5rem}h2{margin:0 0 10px;font-size:1.05rem}h3{margin:0 0 8px;font-size:.98rem}
 .sub{color:var(--mut);margin:0 0 12px}
-#banner{padding:8px 12px;border-radius:8px;background:#22264a;font-size:.85rem;margin-bottom:14px}
-#banner.demo{background:#4a2a1a;color:#ffd9b0}
-.layout{display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start}
+#bannerWrap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;background:var(--card2);border:1px solid var(--line);font-size:.85rem;margin-bottom:14px}
+#bannerWrap.demo{background:#4a2a1a;color:#ffd9b0;border-color:#7c472c}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static!important}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .side{position:sticky;top:16px}
-.tabs,.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.tabs,.filters,.subtabs,.nav-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.nav-bar{padding:8px;background:var(--card2);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
 button{font:inherit}
-.tab,.btn{background:#22264a;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
-.tab.active{background:var(--acc);border-color:var(--acc)}
-.btn:hover,.tab:hover{border-color:var(--acc)}
-.n{opacity:.6;font-size:.75rem}
-.o{color:var(--ok);font-size:.75rem}
-.tab.active .o{color:#fff}
-input,select{background:#101328;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.9rem}
-input[type=search]{flex:1;min-width:180px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.item{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#101328;cursor:pointer;padding:0;text-align:left;color:var(--txt)}
-.item img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.ph{display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;letter-spacing:1px}
-.nm{font-size:.7rem;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item.on{border-color:var(--ok)}
-.item.on::after{content:'OK';position:absolute;top:4px;right:4px;background:var(--ok);color:#06210f;padding:1px 5px;border-radius:6px;font-weight:800;font-size:.65rem}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}
-.form .full{grid-column:1/-1}
-.big{font-size:2.2rem;font-weight:800}
-.range{color:var(--mut);margin-bottom:12px}
-.row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:.88rem;border-bottom:1px dashed var(--line)}
-.muted{color:var(--mut);font-size:.78rem}
-.top li{font-size:.82rem;margin-bottom:4px}
-:root{color-scheme:dark;--bg:#0e1020;--card:#171a30;--line:#2a2f52;--txt:#e9ebff;--mut:#9aa0c8;--acc:#7c5cff;--ok:#3ddc97}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1320px;margin:0 auto;padding:20px}
-h1{margin:0 0 4px;font-size:1.5rem}h2{margin:0 0 10px;font-size:1.05rem}
-.sub{color:var(--mut);margin:0 0 12px}
-#banner{padding:8px 12px;border-radius:8px;background:#22264a;font-size:.85rem;margin-bottom:14px}
-#banner.demo{background:#4a2a1a;color:#ffd9b0}
-.layout{display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start}
-@media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static!important}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
-.side{position:sticky;top:16px}
-.tabs,.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
-button{font:inherit}
-.tab,.btn{background:#22264a;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
-.tab.active{background:var(--acc);border-color:var(--acc)}.btn:hover,.tab:hover{border-color:var(--acc)}
-.n{opacity:.6;font-size:.75rem}.o{color:var(--ok);font-size:.75rem}.tab.active .o{color:#fff}
-input,select{background:#101328;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.9rem}
-input[type=search]{flex:1;min-width:180px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.item{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#101328;cursor:pointer;padding:0;text-align:left;color:var(--txt)}
+.tab,.btn,.nav-btn{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.nav-btn{padding:8px 14px;font-weight:600}
+.tab.active,.btn.active,.nav-btn.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:hover,.tab:hover,.nav-btn:hover{border-color:var(--acc)}
+.n{opacity:.65;font-size:.75rem}.o{color:var(--ok);font-size:.75rem}.tab.active .o{color:#fff}
+input,select,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.9rem;font-family:inherit}
+input[type=search]{flex:1;min-width:160px}
+textarea{width:100%;min-height:80px;resize:vertical;font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}}
+.item{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card2);cursor:pointer;padding:0;text-align:left;color:var(--txt)}
 .item img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .ph{display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;color:var(--mut);font-size:.68rem;font-weight:600;letter-spacing:0}
 .nm{font-size:.7rem;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item.on{border-color:var(--ok)}
-.item.on::after{content:'OK';position:absolute;top:4px;right:4px;background:var(--ok);color:#06210f;padding:1px 5px;border-radius:6px;font-weight:800;font-size:.65rem}
+.item.on::after{content:'OK';position:absolute;top:4px;right:4px;background:var(--ok);color:var(--badge-txt);padding:1px 5px;border-radius:6px;font-weight:800;font-size:.65rem}
+.card-actions{display:flex;justify-content:space-between;gap:4px;padding:0 6px 6px}
+.mini-btn{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:6px;padding:2px 5px;font-size:.65rem;cursor:pointer;line-height:1.2}
+.mini-btn.fav{border-color:#f5a623;color:#ffd24a}
+.mini-btn.wish{border-color:var(--acc);color:#c5b8ff}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.form{grid-template-columns:1fr}}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}
 .form .full{grid-column:1/-1}
 .big{font-size:2.2rem;font-weight:800}.range{color:var(--mut);margin-bottom:12px}
-.row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:.88rem;border-bottom:1px dashed var(--line)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:.88rem;border-bottom:1px dashed var(--line)}
 .muted{color:var(--mut);font-size:.78rem}.top li{font-size:.82rem;margin-bottom:4px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:42px;height:42px;border-radius:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.zoom-ctl{display:flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 6px}
+.zoom-ctl button{background:none;border:none;color:var(--txt);cursor:pointer;padding:2px 6px;font-weight:700;font-size:.85rem}
+.zoom-ctl span{font-size:.78rem;min-width:38px;text-align:center;color:var(--mut)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.btn.danger{border-color:#8b3a47;color:#ff9aa8}
+.footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mut);font-size:.8rem}
+.footer a{color:var(--txt);text-decoration:underline;cursor:pointer}
+dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:14px;max-width:560px;width:92%;padding:20px}
+dialog::backdrop{background:rgba(5,6,15,.75)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h3{margin:0}
+
+.hero-box{background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.quick-card{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.quick-card:hover{border-color:var(--acc)}
+.quick-title{font-weight:700;font-size:.92rem}
+
+.tool-box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.tool-grid label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}
+.hist-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.hist-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media(max-width:680px){.cmp-grid{grid-template-columns:1fr}}
+.cmp-col{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card2)}
+.cmp-val{font-size:1.5rem;font-weight:800;margin:4px 0}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;background:var(--card);border:1px solid var(--line)}
+
+.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+@media(max-width:720px){.bd-grid{grid-template-columns:1fr}}
+.bd-bar-wrap{margin-bottom:7px}
+.bd-label{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px}
+.bd-track{height:7px;border-radius:999px;background:var(--card2);overflow:hidden;border:1px solid var(--line)}
+.bd-fill{height:100%;border-radius:999px}
 </style>
 </head>
 <body>
+<div id="appRoot">
 <div class="wrap">
-  <h1>Estimateur de compte Fortnite</h1>
-  <p class="sub">Cochez tout ce que vous possédez (skins, pioches, danses, voitures, instruments, Jam Tracks, LEGO, Fall Guys...), puis renseignez les donnees du compte.</p>
-  <div id="banner">Chargement du catalogue complet...</div>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icon.svg" alt="Logo FN Worth">
+      <div>
+        <h1>FN Worth</h1>
+        <p class="sub" style="margin:0">Estimateur gratuit de compte FN · Outil communautaire non officiel</p>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="zoom-ctl" aria-label="Réglage du zoom">
+        <button type="button" id="zoomOut" title="Dézoomer">−</button>
+        <span id="zoomVal">100%</span>
+        <button type="button" id="zoomIn" title="Zoomer">+</button>
+      </div>
+      <label class="muted" style="display:flex;align-items:center;gap:6px">
+        Thème :
+        <select id="themeSelect" aria-label="Choisir un thème">
+          <option value="neon">Sombre / Néon</option>
+          <option value="classic">Classique</option>
+          <option value="og">OG</option>
+        </select>
+      </label>
+      <button class="btn" id="aboutBtn">À propos &amp; Légal</button>
+      <button class="btn" id="syncBtn">Sauvegarde / Transfert</button>
+      <button class="btn primary" id="installBtn" hidden>Installer l'app</button>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="Navigation principale">
+    <button class="nav-btn active" data-page="home">Accueil</button>
+    <button class="nav-btn" data-page="estimate">Estimation &amp; Cosmétiques</button>
+    <button class="nav-btn" data-page="tools">Outils hors ligne</button>
+  </nav>
+
+  <div id="bannerWrap">
+    <span id="banner">Chargement du catalogue complet...</span>
+    <button class="btn" id="refreshBtn" type="button">Actualiser le catalogue</button>
+  </div>
+
   <div class="layout">
     <main>
-      <section class="card">
-        <h2>1. Vos cosmétiques (<span id="ownedCount">0</span> cochés)</h2>
-        <div class="tabs" id="tabs"></div>
-        <div class="filters">
-          <input type="search" id="q" placeholder="Rechercher un nom...">
-          <select id="rar"></select>
-          <select id="chap"></select>
-          <select id="seas"></select>
+      <!-- PAGE D'ACCUEIL -->
+      <section id="page-home" class="card">
+        <div class="hero-box">
+          <span class="pill">Accueil · Application communautaire non officielle</span>
+          <h2 style="margin-top:8px;font-size:1.25rem">Bienvenue sur FN Worth</h2>
+          <p class="sub" style="margin-bottom:14px">Estimez la valeur indicative de votre casier, simulez des ajouts, suivez votre liste de souhaits et partagez une carte avec votre skin le plus cher.</p>
+          <div class="actions">
+            <button class="btn primary" id="goEstimateBtn">Commencer une estimation</button>
+            <button class="btn" id="goToolsBtn">Ouvrir les outils hors ligne</button>
+            <button class="btn" id="homePngBtn">Carte PNG</button>
+            <button class="btn" id="homeShareBtn">Partager</button>
+          </div>
         </div>
-        <div class="filters">
-          <button class="btn" id="all">Tout cocher (filtre actuel)</button>
-          <button class="btn" id="none">Tout décocher (filtre actuel)</button>
-          <label class="muted"><input type="checkbox" id="only"> Seulement mes objets</label>
-          <span class="muted" id="nres"></span>
+
+        <h3>Accès rapide</h3>
+        <div class="quick-grid">
+          <button class="quick-card" data-jump-page="estimate" data-jump-section="cosmeticsSec">
+            <span class="quick-title">Cosmétiques cochés</span>
+            <span class="muted"><b id="homeOwnedCount">0</b> objets sélectionnés</span>
+          </button>
+          <button class="quick-card" data-jump-page="estimate" data-jump-section="accountSec">
+            <span class="quick-title">Données du compte</span>
+            <span class="muted" id="homeProfileLabel">Profil : non défini</span>
+          </button>
+          <button class="quick-card" data-jump-page="tools" data-jump-tool="history">
+            <span class="quick-title">Historique local</span>
+            <span class="muted"><b id="homeHistCount">0</b> sauvegarde(s)</span>
+          </button>
+          <button class="quick-card" data-jump-page="tools" data-jump-tool="wishlist">
+            <span class="quick-title">Liste de souhaits</span>
+            <span class="muted"><b id="homeWishCount">0</b> objet(s) souhaité(s)</span>
+          </button>
+          <button class="quick-card" data-jump-page="tools" data-jump-tool="simulator">
+            <span class="quick-title">Simulateur d'ajout</span>
+            <span class="muted">Tester « Et si j'ajoute... »</span>
+          </button>
+          <button class="quick-card" data-jump-page="tools" data-jump-tool="converter">
+            <span class="quick-title">Convertisseur V-Bucks</span>
+            <span class="muted">Packs 1 000 à 13 500 VB</span>
+          </button>
         </div>
-        <div class="grid" id="grid"></div>
-        <p style="text-align:center"><button class="btn" id="more" hidden></button></p>
+
+        <p class="muted" style="margin-top:14px">(Estimation indicative, non affilié à l'éditeur du jeu)</p>
       </section>
-      <section class="card">
-        <h2>2. Données du compte</h2>
-        <div class="form" id="form"></div>
+
+      <!-- PAGE ESTIMATION -->
+      <div id="page-estimate" hidden>
+        <section class="card" id="cosmeticsSec">
+          <h2>1. Vos cosmétiques (<span id="ownedCount">0</span> cochés · <span id="favCount">0</span> favoris · <span id="wishCount">0</span> souhaits)</h2>
+          <div class="tabs" id="tabs"></div>
+          <div class="filters">
+            <input type="search" id="q" placeholder="Rechercher un nom...">
+            <select id="rar"></select>
+            <select id="chap"></select>
+            <select id="seas"></select>
+            <select id="sortBy" aria-label="Trier les cosmétiques">
+              <option value="val_desc">Tri : Valeur estimée (décroissant)</option>
+              <option value="val_asc">Tri : Valeur estimée (croissant)</option>
+              <option value="name_asc">Tri : Nom (A → Z)</option>
+              <option value="era_desc">Tri : Ancienneté (plus ancien d'abord)</option>
+              <option value="added_desc">Tri : Nouveautés (plus récent d'abord)</option>
+            </select>
+          </div>
+          <div class="filters">
+            <button class="btn" id="all">Tout cocher (filtre actuel)</button>
+            <button class="btn" id="none">Tout décocher (filtre actuel)</button>
+            <button class="btn" id="neverShopBtn">Jamais revenus en boutique</button>
+            <button class="btn" id="eventBtn">Saisonnier / Événements</button>
+            <label class="muted"><input type="checkbox" id="only"> Seulement mes objets</label>
+            <label class="muted"><input type="checkbox" id="onlyFav"> Favoris</label>
+            <label class="muted"><input type="checkbox" id="onlyWish"> Souhaits</label>
+            <span class="muted" id="nres"></span>
+          </div>
+          <div class="grid" id="grid"></div>
+          <p style="text-align:center"><button class="btn" id="more" hidden></button></p>
+        </section>
+
+        <section class="card" id="breakdownSec">
+          <h2>Répartition par rareté &amp; série (objets cochés)</h2>
+          <div class="bd-grid">
+            <div>
+              <h3>Par rareté</h3>
+              <div id="rarityBreakdown"></div>
+            </div>
+            <div>
+              <h3>Par série</h3>
+              <div id="seriesBreakdown"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="accountSec">
+          <h2>2. Données du compte &amp; Carte</h2>
+          <div class="form" style="margin-bottom:10px">
+            <label class="full">Pseudo / Nom du profil (pour la carte &amp; l'historique)
+              <input id="playerName" type="text" maxlength="40" placeholder="Ex. MonComptePrincipal">
+            </label>
+          </div>
+          <div class="form" id="form"></div>
+        </section>
+      </div>
+
+      <!-- PAGE OUTILS HORS LIGNE -->
+      <section id="page-tools" class="card" hidden>
+        <h2>3. Outils hors ligne</h2>
+        <div class="subtabs" role="tablist">
+          <button class="tab active" data-tool="history">Historique local</button>
+          <button class="tab" data-tool="compare">Comparateur (2 profils)</button>
+          <button class="tab" data-tool="converter">Convertisseur V-Bucks</button>
+          <button class="tab" data-tool="simulator">Simulateur « Et si j'ajoute... »</button>
+          <button class="tab" data-tool="wishlist">Liste de souhaits</button>
+          <button class="tab" data-tool="favorites">Favoris</button>
+        </div>
+
+        <div id="tool-history" class="tool-box">
+          <div class="actions" style="justify-content:space-between">
+            <div>
+              <strong>Sauvegardes locales</strong>
+              <div class="muted">Enregistrées hors ligne sur votre appareil (ex. Compte principal, Compte secondaire).</div>
+            </div>
+            <div class="actions">
+              <input id="snapLabel" type="text" maxlength="32" placeholder="Nom (ex. Compte principal)" style="min-width:170px">
+              <button class="btn primary" id="saveSnap">Enregistrer l'estimation</button>
+            </div>
+          </div>
+          <div class="hist-list" id="histList"></div>
+        </div>
+
+        <div id="tool-compare" class="tool-box" hidden>
+          <div class="muted">Comparez côte à côte deux estimations (estimation actuelle ou entrées enregistrées dans l'historique).</div>
+          <div class="tool-grid" style="margin-top:10px">
+            <label>Profil A
+              <select id="cmpA"></select>
+            </label>
+            <label>Profil B
+              <select id="cmpB"></select>
+            </label>
+          </div>
+          <div id="cmpResult" class="cmp-grid"></div>
+        </div>
+
+        <div id="tool-converter" class="tool-box" hidden>
+          <div class="muted">Conversion indicative V-Bucks ↔ Argent réel (packs standards : 1 000, 2 800, 5 000, 13 500 V-Bucks).</div>
+          <div class="tool-grid" style="margin-top:10px">
+            <label>Montant en V-Bucks
+              <input id="convVb" type="text" inputmode="numeric" value="2800">
+            </label>
+            <label>Devise
+              <select id="convCurr">
+                <option value="EUR">Euros (€)</option>
+                <option value="USD">Dollars ($)</option>
+              </select>
+            </label>
+            <label>Pack de référence
+              <select id="convPack">
+                <option value="auto">Taux moyen (8,99 € / 1 000 VB)</option>
+                <option value="1000">1 000 V-Bucks (8,99 €)</option>
+                <option value="2800">2 800 V-Bucks (22,99 €)</option>
+                <option value="5000">5 000 V-Bucks (36,99 €)</option>
+                <option value="13500">13 500 V-Bucks (89,99 €)</option>
+              </select>
+            </label>
+          </div>
+          <div id="convOut" style="margin-top:12px;font-size:1rem"></div>
+        </div>
+
+        <div id="tool-simulator" class="tool-box" hidden>
+          <div class="muted">Simulez l'ajout de nouveaux éléments sans modifier votre estimation réelle.</div>
+          <div class="tool-grid" style="margin-top:10px">
+            <label>+ Skins ajoutés
+              <input id="simSkins" type="text" inputmode="numeric" value="5">
+            </label>
+            <label>+ V-Bucks ajoutés
+              <input id="simVb" type="text" inputmode="numeric" value="2800">
+            </label>
+            <label>+ Passes de Combat ajoutés
+              <input id="simBp" type="text" inputmode="numeric" value="1">
+            </label>
+          </div>
+          <div id="simOut" style="margin-top:12px"></div>
+        </div>
+
+        <div id="tool-wishlist" class="tool-box" hidden>
+          <div class="muted">Objets marqués comme <b>Souhait</b> depuis la grille des cosmétiques (distinct de vos objets cochés).</div>
+          <div id="wishSummary" style="margin-top:8px;font-weight:700"></div>
+          <div class="hist-list" id="wishList"></div>
+        </div>
+
+        <div id="tool-favorites" class="tool-box" hidden>
+          <div class="muted">Cosmétiques épinglés en <b>Favori</b> depuis la grille.</div>
+          <div class="hist-list" id="favList"></div>
+        </div>
       </section>
     </main>
+
     <aside class="side">
       <div class="card">
         <h2>Valeur estimée</h2>
@@ -132,23 +358,54 @@ input[type=search]{flex:1;min-width:180px}
         <p class="muted" id="face"></p>
         <h2 style="margin-top:14px">Objets les plus valorisés</h2>
         <ol class="top" id="top"></ol>
-        <p><button class="btn" id="png">Télécharger la carte (PNG)</button></p>
-        <p class="muted">Estimation indicative basée sur des coefficients heuristiques. Les exclusivités sont déclarées manuellement et leurs bonus restent approximatifs. Ce résultat n’est pas un prix garanti. Projet non affilié à Epic Games.</p>
+        <div class="actions" style="margin-top:10px">
+          <button class="btn primary" id="png">Carte PNG</button>
+          <button class="btn" id="shareBtn">Partager</button>
+        </div>
+        <p class="muted" id="shareStatus" style="margin-top:6px"></p>
+        <p class="muted">Estimation indicative basée sur des coefficients heuristiques. Les exclusivités sont déclarées manuellement et leurs bonus restent approximatifs. Ce résultat n’est pas un prix garanti. (Estimation indicative, non affilié à l'éditeur du jeu)</p>
       </div>
     </aside>
   </div>
+
+  <footer class="footer">
+    <span>FN Worth · (Estimation indicative, non affilié à l'éditeur du jeu)</span>
+    <span><a id="openLegal">À propos, Mentions légales &amp; Confidentialité</a></span>
+  </footer>
 </div>
-<section class="card">
-  <h2>Mon compte Fortnite Worth</h2>
-  <div class="filters">
-    <input id="authEmail" type="email" placeholder="Adresse e-mail">
-    <input id="authPassword" type="password" placeholder="Mot de passe">
-    <button class="btn" id="signUp">Créer un compte</button>
-    <button class="btn" id="signIn">Se connecter</button>
-    <button class="btn" id="signOut">Se déconnecter</button>
+</div>
+
+<dialog id="syncModal">
+  <div class="modal-head">
+    <h3>Sauvegarde &amp; Transfert (Web ↔ Appli)</h3>
+    <button class="btn" id="closeSync">Fermer</button>
   </div>
-  <p class="muted" id="authStatus">Non connecté : vos données restent enregistrées sur cet appareil.</p>
-</section>
+  <p class="muted">Vos données sont enregistrées localement sur cet appareil sans compte. Pour transférer votre casier du site web vers l'application (ou inversement), utilisez un <b>fichier JSON</b> ou le <b>code de transfert</b> ci-dessous :</p>
+  <div class="actions" style="margin:12px 0">
+    <button class="btn primary" id="exportSave">Exporter (.json)</button>
+    <label class="btn" style="display:inline-block">Importer (.json)<input type="file" id="importSave" accept="application/json" hidden></label>
+  </div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+  <div class="muted" style="margin-bottom:6px"><strong>Code de transfert rapide (copier / coller) :</strong></div>
+  <textarea id="syncCode" placeholder="Cliquez sur « Générer le code » ou collez un code reçu ici..."></textarea>
+  <div class="actions" style="margin-top:8px">
+    <button class="btn" id="genCodeBtn">Générer &amp; Copier le code</button>
+    <button class="btn primary" id="applyCodeBtn">Importer ce code</button>
+  </div>
+  <p class="muted" id="syncMsg" style="margin-top:8px"></p>
+</dialog>
+
+<dialog id="legalModal">
+  <div class="modal-head">
+    <h3>À propos, Mentions légales &amp; Confidentialité</h3>
+    <button class="btn" id="closeLegal">Fermer</button>
+  </div>
+  <p class="muted"><strong>Statut de l'application :</strong> Application communautaire indépendante et non officielle. Ce projet n'est ni affilié, ni approuvé, ni sponsorisé, ni administré par l'éditeur du jeu.</p>
+  <p class="muted"><strong>Fonctionnement :</strong> Page d'accueil, estimateur de valeur indicative, répartition par rareté/série, comparateur de profils, convertisseur V-Bucks, simulateur d'ajout, liste de souhaits, favoris, historique local, réglage du zoom et générateur de carte avec skin le plus cher.</p>
+  <p class="muted"><strong>Données personnelles :</strong> Aucune inscription n'est requise. Vos données restent stockées localement sur votre appareil (<code>localStorage</code>). Aucune donnée personnelle sensible n'est collectée.</p>
+  <p class="muted"><strong>Estimation :</strong> Les montants affichés sont purement indicatifs et ne constituent pas un prix garanti ni une offre d'achat/vente. (Estimation indicative, non affilié à l'éditeur du jeu)</p>
+</dialog>
+
 <script>
 'use strict';
 /* ========== Logique d'estimation ========== */
@@ -156,7 +413,6 @@ const DAY=864e5, has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const fin=(n,f=0)=>typeof n==='number'&&isFinite(n)?n:f, clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const ts=d=>{if(typeof d!=='string')return null;const t=new Date(d).getTime();return isFinite(t)?t:null};
 const CFG={vb:8.99/1000,resale:.3,held:.7,bp:2.5,lvl:.04,win:.03,winCap:150,low:.7,high:1.35};
-// [libelle, couleur, palier de prix, multiplicateur de serie (si serie)]
 const RM={common:['Commun','#b1b1b1','common'],uncommon:['Peu commun','#69bb1e','uncommon'],rare:['Rare','#2cc1ff','rare'],epic:['Épique','#b34df0','epic'],legendary:['Légendaire','#f5a623','legendary'],mythic:['Mythique','#ffd24a','legendary'],
 marvel:['Marvel','#ed1d24','legendary',1.1],dc:['DC','#2e6bff','epic',1.1],icon:['Icon','#37e0ff','epic',1.1],starwars:['Star Wars','#ffe81f','legendary',1.1],gaminglegends:['Gaming Legends','#8a5bff','epic',1.1],frozen:['Frozen','#8fe3ff','epic',1.1],lava:['Lava','#ff6a1a','epic',1.1],dark:['Dark','#c13bff','epic',1.1],slurp:['Slurp','#18d6c8','epic',1.1],shadow:['Shadow','#8b8b99','epic',1.1],platform:['Platform','#6f8cff','rare',1.05]};
 const AL={dcu:'dc',creatorcollab:'icon',columbus:'starwars',cube:'dark',gaming:'gaminglegends',exotic:'legendary',transcendent:'mythic'};
@@ -165,16 +421,15 @@ function normR(raw){const k=String(raw??'').toLowerCase().replace(/[^a-z]/g,'').
 function classify(rv,rb,sv,sb){let r=normR(rv)||normR(rb),s=normR(sb)||normR(sv);if(s&&!RM[s][3])s=null;if(r&&RM[r][3]){s=s||r;r=null}if(!r)r=s?RM[s][2]:'rare';return{rarity:r,series:s||null}}
 const colorOf=i=>(meta(i.series)||meta(i.rarity)||RM.rare)[1];
 const TIER=['common','uncommon','rare','epic','legendary'];
-// Prix boutique approximatifs (V-Bucks) par categorie et palier de rarete
 const DEF=[200,300,500,800,1200];
 const GRID={outfit:[500,800,1200,1500,2000],pickaxe:[200,500,800,1200,1500],glider:[200,500,800,1200,1500],backpack:[200,200,500,800,1200],emote:[200,200,500,800,800],wrap:[200,300,500,800,800],
 contrail:[100,200,300,500,500],spray:[50,100,100,200,200],emoji:[50,100,100,200,200],loadingscreen:[100,100,200,300,500],music:[200,200,300,500,500],toy:[200,200,500,500,800],pet:[200,300,500,800,1200],petcarrier:[200,300,500,800,800],shoe:[300,500,600,800,1000],battlebus:[500,500,800,1200,1500],bannertoken:[50,50,100,100,200],
 cars:[800,800,1200,1500,1500],instruments:[500,500,800,1200,1500],tracks:[500,500,500,500,500],lego:[800,1000,1200,1500,1500],legoKits:[500,500,800,1200,1500],beans:[300,500,800,1200,1500]};
 const price=i=>(has(GRID,i.type)?GRID[i.type]:DEF)[TIER.indexOf((meta(i.rarity)||meta(i.series)||RM.rare)[2])]||0;
 const EX={'renegade raider':25,'black knight':12,'sparkle specialist':10,'galaxy':8,'ikonik':8,'travis scott':8,'honor guard':7,'aerial assault trooper':6,'the reaper':6,'the visitor':5,'dark voyager':5,'omega':4,'take the l':3};
-const ERAS=[['c1_early','Chapitre 1 - Saisons 1 à 5',1.2],['c1_late','Chapitre 1 - Saisons 6 à X',1.12],['c2','Chapitre 2',1.06],['c3','Chapitre 3',1.03],['c4plus','Chapitre 4 ou plus recent',1]];
-// Édition du jeu (critere PlayerAuctions) : bonus forfaitaire estime en euros
+const ERAS=[['c1_early','Chapitre 1 - Saisons 1 à 5',1.2],['c1_late','Chapitre 1 - Saisons 6 à X',1.12],['c2','Chapitre 2',1.06],['c3','Chapitre 3',1.03],['c4plus','Chapitre 4 ou plus récent',1]];
 const EDS=[['free','Battle Royale (gratuit)',0],['stw','Save the World - édition standard',8],['stw_pro','Save the World - Deluxe / Ultimate / Limited',15],['founder','Pack du Fondateur (Save the World)',35]];
+
 function val(i,now=Date.now()){
   const vb=price(i),base=vb*CFG.vb*CFG.resale,key=String(i.name||'').trim().toLowerCase();
   const ls=ts(i.lastSeen),ad=ts(i.added);let m=1,why='Prix standard';
@@ -184,35 +439,47 @@ function val(i,now=Date.now()){
   const sm=meta(i.series);if(sm&&sm[3])m*=sm[3];m=clamp(fin(m,1),1,40);
   return{item:i,value:fin(base*m),mult:m,why,vb};
 }
-// Champs numeriques : [max, decimal]
+
 const LIM={level:[1e4,0],vbucks:[1e7,0],wins:[1e5,0],bp:[200,0],bpTier:[200,0],platformExclusive:[500,0],twitchPrime:[100,0],earlyAccess:[100,0],promo:[500,0]};
 const FIELDS=[['level','Niveau global'],['vbucks','V-Bucks disponibles'],['wins','Victoires (Top 1)'],['bp','Passes de Combat complétés'],['bpTier','Palier du Pass actuel / meilleur palier'],['platformExclusive','Cosmétiques exclusifs à une plateforme'],['twitchPrime','Cosmétiques Twitch Prime'],['earlyAccess','Cosmétiques d’accès anticipé'],['promo','Cosmétiques promotionnels limités']];
 const san=v=>String(v??'').replace(/\D/g,'').slice(0,10);
 const num=(v,max)=>{const n=parseInt(String(v??'').replace(/[\s\u00A0\u202F]/g,''),10);return isFinite(n)?clamp(n,0,max):0};
 const fmt=n=>String(Math.round(Math.max(0,fin(n)))).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0');
 const eur=n=>fmt(n)+' €';
+
 function estimate(list,st){
   const era=ERAS.find(e=>e[0]===st.era)||ERAS[4],ed=EDS.find(e=>e[0]===st.edition)||EDS[0],d=list.map(i=>val(i)).sort((a,b)=>b.value-a.value);
   const cos=d.reduce((s,x)=>s+x.value,0)*era[2],vb=st.vbucks*CFG.vb*CFG.held,bp=st.bp*CFG.bp+(st.bpTier||0)*.04,
     exclusive=(st.platformExclusive||0)*1.5+(st.twitchPrime||0)*2+(st.earlyAccess||0)*1.5+(st.promo||0),
     sv=st.level*CFG.lvl+Math.min(st.wins*CFG.win,CFG.winCap),edv=ed[2];
   const total=Math.max(0,fin(cos+vb+bp+exclusive+sv+edv));
-  return{total,low:total*CFG.low,high:total*CFG.high,cos,vb,bp,exclusive,sv,edv,era:era[2],face:d.reduce((s,x)=>s+x.vb,0),top:d.slice(0,5)};
+  const skinsCount=list.filter(x=>x.type==='outfit').length;
+  return{total,low:total*CFG.low,high:total*CFG.high,cos,vb,bp,exclusive,sv,edv,era:era[2],face:d.reduce((s,x)=>s+x.vb,0),top:d.slice(0,5),count:list.length,skinsCount};
 }
 
-/* ========== Données : catalogue complet via Fortnite-API.com ========== */
+/* ========== Données : catalogue complet en direct ========== */
 const LABELS={outfit:'Skins',backpack:'Sacs à dos',pickaxe:'Pioches',glider:'Planeurs',contrail:'Traînées',emote:'Danses / Emotes',spray:'Sprays',emoji:'Émoticônes',wrap:'Revêtements',loadingscreen:'Écrans de chargement',music:'Musiques de lobby',toy:'Jouets',pet:'Compagnons',petcarrier:'Porte-compagnons',shoe:'Chaussures',battlebus:'Bus de combat',bannertoken:'Bannières',cosmeticvariant:'Variantes de style',sidekick:'Accompagnons',cars:'Carrosseries',cardecal:'Décalcomanies',carwheel:'Roues',carboost:'Propulseurs',cartrail:'Traînées de voiture',instruments:'Instruments',tracks:'Jam Tracks',lego:'Cosmétiques LEGO',legoKits:'Kits LEGO',beans:'Fall Guys (Beans)',other:'Autres'};
 const ORDER=Object.keys(LABELS);
 const catLabel=k=>LABELS[k]||(k.charAt(0).toUpperCase()+k.slice(1));
 const API='https://fortnite-api.com/v2/cosmetics';
+const EVENT_RX=/winter|fest|christmas|xmas|holiday|frost|snow|santa|lodge|chalet|noel|noël|reindeer|gingerbread|nutcracker|yule/i;
 const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):null;
 const str=v=>typeof v==='string'&&v.trim()?v.trim():null;
 const pretty=s=>String(s).replace(/^[A-Za-z]+_\d*_?/,'').replace(/[_-]+/g,' ').trim()||String(s);
-async function getJ(path){const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);try{const r=await fetch(API+path+'?language=en',{signal:c.signal});if(!r.ok)throw new Error(r.status);const j=await r.json();return j?.data}finally{clearTimeout(t)}}
-async function getAll(){
-  try{const d=await getJ('');if(d&&typeof d==='object'&&!Array.isArray(d)&&Object.values(d).some(Array.isArray))return d}catch{}
+async function getJ(path,force){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);
+  const bust=force?'&_t='+Date.now():'';
+  try{
+    const r=await fetch(API+path+'?language=en'+bust,{signal:c.signal,cache:force?'no-store':'default'});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    return j?.data;
+  }finally{clearTimeout(t)}
+}
+async function getAll(force){
+  try{const d=await getJ('',force);if(d&&typeof d==='object'&&!Array.isArray(d)&&Object.values(d).some(Array.isArray))return d}catch{}
   const parts={br:'/br',cars:'/cars',instruments:'/instruments',tracks:'/tracks',lego:'/lego',legoKits:'/lego/kits',beans:'/beans'},out={};
-  await Promise.all(Object.entries(parts).map(async([k,p])=>{try{const d=await getJ(p);if(Array.isArray(d))out[k]=d}catch{}}));
+  await Promise.all(Object.entries(parts).map(async([k,p])=>{try{const d=await getJ(p,force);if(Array.isArray(d))out[k]=d}catch{}}));
   if(!Object.keys(out).length)throw new Error('vide');return out;
 }
 function canonicalType(c,key){
@@ -233,48 +500,164 @@ function norm(c,key){
   const h=(Array.isArray(c?.shopHistory)?c.shopHistory:[]).map(day).filter(Boolean).sort();
   const ch=parseInt(c?.introduction?.chapter,10),se=c?.introduction?.season;
   const k=classify(c?.rarity?.value,c?.rarity?.backendValue,c?.series?.value,c?.series?.backendValue);
-  return{uid:type+':'+id,id,type,name,icon,rarity:k.rarity,series:k.series,chapter:ch>0?ch:null,season:se!=null&&String(se).trim()?String(se).trim():null,added:day(c?.added),lastSeen:h.length?h[h.length-1]:null,shopCount:h.length};
+  const lastSeen=h.length?h[h.length-1]:null;
+  const added=day(c?.added);
+  const addedMs=added?(ts(added)||0):0;
+  const ageMs=lastSeen?Math.max(0,Date.now()-ts(lastSeen)):(added?Math.max(0,Date.now()-addedMs):1e13);
+  const desc=String(c?.description||'');
+  const isEvent=EVENT_RX.test(name)||EVENT_RX.test(desc)||(addedMs>0&&Date.now()-addedMs<45*DAY);
+  return{uid:type+':'+id,id,type,name,icon,rarity:k.rarity,series:k.series,chapter:ch>0?ch:null,season:se!=null&&String(se).trim()?String(se).trim():null,added,addedMs,lastSeen,shopCount:h.length,ageMs,isEvent};
 }
 function build(data){const seen=new Set(),list=[];for(const[k,arr]of Object.entries(data)){if(!Array.isArray(arr))continue;for(const c of arr){const it=norm(c,k);if(it&&!seen.has(it.uid)){seen.add(it.uid);list.push(it)}}}return list}
 const DEMO=[
 ['Renegade Raider','outfit','rare',1,'1',null],['Black Knight','outfit','legendary',1,'2',null],['Galaxy','outfit','epic',1,'7',null],['Ikonik','outfit','legendary',1,'8',null],['Travis Scott','outfit','legendary',2,'2','2020-04-24'],
 ['Skull Trooper','outfit','epic',1,'1','2023-10-20'],['Floss','emote','rare',1,'3','2021-05-02'],['Take the L','emote','epic',1,'3',null],['AC/DC','pickaxe','rare',1,'1','2021-01-01'],
 ['Classic Glider','glider','uncommon',1,'1','2022-02-02'],['Octane','cars','epic',2,'5','2023-03-01'],['Rock Star - Example Artist','tracks','rare',3,'1','2024-01-10'],['Electric Guitar','instruments','epic',3,'2','2024-05-05']
-].map((d,k)=>({uid:d[1]+':demo'+k,id:'demo'+k,name:d[0],type:d[1],rarity:d[2],series:null,chapter:d[3],season:d[4],lastSeen:d[5],shopCount:d[5]?2:0,added:'2018-01-01',icon:null}));
+].map((d,k)=>({uid:d[1]+':demo'+k,id:'demo'+k,name:d[0],type:d[1],rarity:d[2],series:null,chapter:d[3],season:d[4],lastSeen:d[5],shopCount:d[5]?2:0,added:'2018-01-01',addedMs:ts('2018-01-01'),icon:null,ageMs:d[5]?2e10:1e13,isEvent:false}));
 
 /* ========== Etat + interface ========== */
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let items=[],byId=new Map(),owned=new Set(),cat='outfit',cats=[],limit=150,last=null;
-const PAGE=150,store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let items=[],byId=new Map(),owned=new Set(),favs=new Set(),wish=new Set(),cat='outfit',cats=[],limit=150,last=null,history=[],neverShopOnly=false,eventOnly=false;
+const PAGE=150;
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
 
+/* Réglage du zoom */
+let zoomPct=100;
+function applyZoom(valPct){
+  zoomPct=clamp(Math.round(Number(valPct)||100),60,120);
+  const root=$('#appRoot');
+  if(root){
+    if(zoomPct===100){
+      root.style.zoom='';
+      root.style.width='';
+      root.style.transform='';
+    }else if('zoom' in root.style){
+      root.style.zoom=(zoomPct/100);
+      root.style.width='';
+      root.style.transform='';
+    }else{
+      root.style.transform='scale('+(zoomPct/100)+')';
+      root.style.width=(100/(zoomPct/100))+'%';
+    }
+  }
+  $('#zoomVal').textContent=zoomPct+'%';
+  store.set('fn-worth-zoom',zoomPct);
+}
+$('#zoomOut').addEventListener('click',()=>applyZoom(zoomPct-10));
+$('#zoomIn').addEventListener('click',()=>applyZoom(zoomPct+10));
+applyZoom(store.get('fn-worth-zoom')||100);
+
+/* Navigation entre pages */
+function showPage(pageName, sectionId){
+  const valid=['home','estimate','tools'].includes(pageName)?pageName:'home';
+  ['home','estimate','tools'].forEach(p=>{
+    const el=$('#page-'+p);
+    if(el)el.hidden=(p!==valid);
+  });
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active',b.dataset.page===valid);
+  });
+  if(sectionId){
+    const sec=document.getElementById(sectionId);
+    if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
+  }else{
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+function showTool(toolName){
+  showPage('tools');
+  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===toolName));
+  ['history','compare','converter','simulator','wishlist','favorites'].forEach(k=>{
+    $('#tool-'+k).hidden=(k!==toolName);
+  });
+  if(toolName==='compare')renderCompare();
+  if(toolName==='converter')renderConverter();
+  if(toolName==='simulator')renderSimulator();
+  if(toolName==='wishlist')renderWishlist();
+  if(toolName==='favorites')renderFavorites();
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('#goEstimateBtn').addEventListener('click',()=>showPage('estimate'));
+$('#goToolsBtn').addEventListener('click',()=>showPage('tools'));
+document.querySelectorAll('[data-jump-page]').forEach(card=>{
+  card.addEventListener('click',()=>{
+    if(card.dataset.jumpTool)showTool(card.dataset.jumpTool);
+    else showPage(card.dataset.jumpPage,card.dataset.jumpSection);
+  });
+});
+
+/* Thèmes */
+function applyTheme(t){
+  const valid=['neon','classic','og'].includes(t)?t:'neon';
+  document.documentElement.setAttribute('data-theme',valid);
+  $('#themeSelect').value=valid;
+  const metaTheme=document.querySelector('meta[name="theme-color"]');
+  if(metaTheme){
+    metaTheme.setAttribute('content', valid==='classic'?'#0b1320':valid==='og'?'#161024':'#0e1020');
+  }
+  store.set('fn-worth-theme',valid);
+}
+$('#themeSelect').addEventListener('change',e=>applyTheme(e.target.value));
+applyTheme(store.get('fn-worth-theme')||'neon');
 
 function setItems(list,msg,demo){
   items=list.map(i=>({...i,_v:val(i).value}));byId=new Map(items.map(i=>[i.uid,i]));
   const c={};items.forEach(i=>c[i.type]=(c[i.type]||0)+1);
   cats=Object.keys(c).sort((a,b)=>{const x=ORDER.indexOf(a),y=ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b)}).map(k=>[k,catLabel(k),c[k]]);
   if(!cats.some(x=>x[0]===cat))cat=cats[0]?cats[0][0]:'';
-  const b=$('#banner');b.textContent=msg+(demo?'':' Détail : '+cats.map(x=>x[1]+' '+x[2]).join(' / ')+'.');b.className=demo?'demo':'';
+  const b=$('#banner'),bw=$('#bannerWrap');
+  b.textContent=msg+(demo?'':' Détail : '+cats.map(x=>x[1]+' '+x[2]).join(' / ')+'.');
+  bw.className=demo?'demo':'';
   const pr=new Set(items.flatMap(i=>[i.rarity,i.series]));
   $('#rar').innerHTML='<option value="">Toutes raretés</option>'+Object.keys(RM).filter(k=>pr.has(k)).map(k=>`<option value="${k}">${RM[k][0]}</option>`).join('');
   const chs=[...new Set(items.map(i=>i.chapter).filter(Boolean))].sort((a,b)=>a-b);
   $('#chap').innerHTML='<option value="">Tous chapitres</option>'+chs.map(c=>`<option value="${c}">Chapitre ${c}</option>`).join('');
-  fillSeasons();render();calc();
+  fillSeasons();render();calc();renderHistory();renderCompare();renderWishlist();renderFavorites();
 }
 function fillSeasons(){
   const ch=$('#chap').value,s=ch?[...new Set(items.filter(i=>String(i.chapter)===ch&&i.season).map(i=>i.season))].sort((a,b)=>(parseInt(a,10)||99)-(parseInt(b,10)||99)):[];
   $('#seas').innerHTML='<option value="">Toutes saisons</option>'+s.map(x=>`<option value="${esc(x)}">Saison ${esc(x)}</option>`).join('');$('#seas').disabled=!ch;
 }
-async function load(){
+async function load(force=false){
+  const btn=$('#refreshBtn');
+  if(btn){btn.disabled=true;btn.textContent='Actualisation...'}
   try{
-    const list=build(await getAll());if(!list.length)throw 0;
-    setItems(list,'Catalogue complet en direct : '+list.length+' cosmétiques (Fortnite-API.com).',false);
+    const list=build(await getAll(force));if(!list.length)throw 0;
+    const nowTxt=new Date().toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    setItems(list,`Catalogue en direct : ${list.length} cosmétiques (màj ${nowTxt}).`,false);
   }catch{
-    setItems(DEMO,'Mode démo : impossible de joindre Fortnite-API.com (hors ligne ou bloqué). Données d\'exemple uniquement.',true);
+    setItems(DEMO,'Mode démo : impossible de joindre le catalogue en ligne (hors ligne ou bloqué). Données d\'exemple uniquement.',true);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Actualiser le catalogue'}
   }
 }
+$('#refreshBtn').addEventListener('click',()=>load(true));
+
 function filtered(){
-  const n=$('#q').value.trim().toLowerCase(),r=$('#rar').value,ch=$('#chap').value,se=$('#seas').value,only=$('#only').checked;
-  return items.filter(i=>i.type===cat&&(!r||i.rarity===r||i.series===r)&&(!ch||String(i.chapter)===ch)&&(!se||i.season===se)&&(!n||i.name.toLowerCase().includes(n))&&(!only||owned.has(i.uid))).sort((a,b)=>b._v-a._v);
+  const n=$('#q').value.trim().toLowerCase(),r=$('#rar').value,ch=$('#chap').value,se=$('#seas').value;
+  const only=$('#only').checked,onlyFav=$('#onlyFav').checked,onlyWish=$('#onlyWish').checked;
+  const sortMode=$('#sortBy').value||'val_desc';
+  const arr=items.filter(i=>
+    i.type===cat&&
+    (!r||i.rarity===r||i.series===r)&&
+    (!ch||String(i.chapter)===ch)&&
+    (!se||i.season===se)&&
+    (!n||i.name.toLowerCase().includes(n))&&
+    (!only||owned.has(i.uid))&&
+    (!onlyFav||favs.has(i.uid))&&
+    (!onlyWish||wish.has(i.uid))&&
+    (!neverShopOnly||!i.lastSeen)&&
+    (!eventOnly||i.isEvent)
+  );
+  if(sortMode==='val_asc')arr.sort((a,b)=>a._v-b._v);
+  else if(sortMode==='name_asc')arr.sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  else if(sortMode==='era_desc')arr.sort((a,b)=>(b.ageMs||0)-(a.ageMs||0));
+  else if(sortMode==='added_desc')arr.sort((a,b)=>(b.addedMs||0)-(a.addedMs||0));
+  else arr.sort((a,b)=>b._v-a._v);
+  return arr;
 }
 function renderTabs(){
   const own={};owned.forEach(id=>{const i=byId.get(id);if(i)own[i.type]=(own[i.type]||0)+1});
@@ -282,50 +665,71 @@ function renderTabs(){
 }
 function render(){
   const f=filtered();$('#nres').textContent=f.length+' résultats';
-  $('#grid').innerHTML=f.slice(0,limit).map(i=>{const c=colorOf(i);return`<button class="item${owned.has(i.uid)?' on':''}" data-id="${esc(i.uid)}" title="${esc(i.name)}" style="box-shadow:inset 0 -3px 0 ${c}">${i.icon?`<img src="${esc(i.icon)}" alt="" loading="lazy">`:`<div class="ph" style="background:${c}22;color:${c}">Image indisponible</div>`}<div class="nm">${esc(i.name)}</div></button>`}).join('')||'<p class="muted">Aucun objet ne correspond aux filtres.</p>';
+  $('#grid').innerHTML=f.slice(0,limit).map(i=>{
+    const c=colorOf(i);
+    const isFav=favs.has(i.uid);
+    const isWish=wish.has(i.uid);
+    return`<div class="item${owned.has(i.uid)?' on':''}" data-id="${esc(i.uid)}" title="${esc(i.name)}" style="box-shadow:inset 0 -3px 0 ${c}">
+      <button type="button" class="pick-zone" data-pick="${esc(i.uid)}" style="all:unset;cursor:pointer;display:block;width:100%">
+        ${i.icon?`<img src="${esc(i.icon)}" alt="" loading="lazy">`:`<div class="ph" style="background:${c}22;color:${c}">Image indisponible</div>`}
+        <div class="nm">${esc(i.name)}</div>
+      </button>
+      <div class="card-actions">
+        <button type="button" class="mini-btn${isFav?' fav':''}" data-fav="${esc(i.uid)}" title="Favori">${isFav?'★':'☆'}</button>
+        <button type="button" class="mini-btn${isWish?' wish':''}" data-wish="${esc(i.uid)}" title="Liste de souhaits">${isWish?'♥':'♡'}</button>
+      </div>
+    </div>`;
+  }).join('')||'<p class="muted">Aucun objet ne correspond aux filtres.</p>';
   const m=$('#more');m.hidden=f.length<=limit;m.textContent='Afficher plus ('+(f.length-limit)+' restants)';renderTabs();
 }
+
+function renderBreakdowns(list){
+  const rarCounts={},serCounts={};
+  list.forEach(i=>{
+    if(i.rarity)rarCounts[i.rarity]=(rarCounts[i.rarity]||0)+1;
+    if(i.series)serCounts[i.series]=(serCounts[i.series]||0)+1;
+  });
+  const total=Math.max(1,list.length);
+
+  const rarKeys=Object.keys(RM).filter(k=>!RM[k][3]&&rarCounts[k]);
+  $('#rarityBreakdown').innerHTML=rarKeys.length?rarKeys.map(k=>{
+    const n=rarCounts[k],pct=Math.round((n/total)*100);
+    return`<div class="bd-bar-wrap"><div class="bd-label"><span>${esc(RM[k][0])}</span><span>${n} (${pct}%)</span></div><div class="bd-track"><div class="bd-fill" style="width:${pct}%;background:${RM[k][1]}"></div></div></div>`;
+  }).join(''):'<p class="muted">Aucun cosmétique coché.</p>';
+
+  const serKeys=Object.keys(serCounts).sort((a,b)=>serCounts[b]-serCounts[a]);
+  $('#seriesBreakdown').innerHTML=serKeys.length?serKeys.map(k=>{
+    const n=serCounts[k],pct=Math.round((n/total)*100),m=meta(k);
+    return`<div class="bd-bar-wrap"><div class="bd-label"><span>${esc(m?m[0]:k)}</span><span>${n} (${pct}%)</span></div><div class="bd-track"><div class="bd-fill" style="width:${pct}%;background:${m?m[1]:'var(--acc)'}"></div></div></div>`;
+  }).join(''):'<p class="muted">Aucune série cochée.</p>';
+}
+
 function readStats(){const s={era:$('#era').value,edition:$('#ed').value};FIELDS.forEach(([k])=>{s[k]=num($('#f_'+k).value,LIM[k][0])});return s}
 function calc(){
-  const list=[...owned].map(id=>byId.get(id)).filter(Boolean);$('#ownedCount').textContent=list.length;
+  const list=[...owned].map(id=>byId.get(id)).filter(Boolean);
+  $('#ownedCount').textContent=list.length;
+  $('#favCount').textContent=favs.size;
+  $('#wishCount').textContent=wish.size;
+  $('#homeOwnedCount').textContent=list.length;
+  $('#homeWishCount').textContent=wish.size;
+  const pseudo=$('#playerName').value.trim();
+  $('#homeProfileLabel').textContent=pseudo?`Profil : ${pseudo}`:'Profil : non défini';
   const r=last=estimate(list,readStats());
   $('#total').textContent=eur(r.total);$('#range').textContent='Fourchette : '+eur(r.low)+' - '+eur(r.high);
   $('#rows').innerHTML=[['Cosmétiques (x'+r.era+' ancienneté)',r.cos],['Édition du jeu',r.edv],['V-Bucks dispo',r.vb],['Passes de Combat / progression',r.bp],['Exclusivités déclarées',r.exclusive],['Niveau / victoires',r.sv]].map(([l,v])=>`<div class="row"><span>${l}</span><b>${eur(v)}</b></div>`).join('');
   $('#face').textContent='Valeur boutique cumulée des objets cochés : '+fmt(r.face)+' V-Bucks.';
   $('#top').innerHTML=r.top.map(t=>`<li><b>${esc(t.item.name)}</b> - ${eur(t.value)} <span class="muted">(x${t.mult.toFixed(2)} / ${esc(t.why)})</span></li>`).join('')||'<li class="muted">Cochez des cosmétiques.</li>';
+  renderBreakdowns(list);
+  renderCompare();
+  renderSimulator();
 }
-async function save(){
+function save(){
   store.set('fn-test2-owned',[...owned]);
-
-  const s={
-    era:$('#era').value,
-    edition:$('#ed').value
-  };
-
+  store.set('fn-worth-favs',[...favs]);
+  store.set('fn-worth-wish',[...wish]);
+  const s={era:$('#era').value,edition:$('#ed').value,playerName:$('#playerName').value};
   FIELDS.forEach(([k])=>s[k]=$('#f_'+k).value);
   store.set('fn-test2-stats',s);
-
-  const {data:{user}} = await supabaseClient.auth.getUser();
-
-  if(user){
-    const {error} = await supabaseClient
-      .from('user_data')
-      .upsert({
-        user_id:user.id,
-        owned:[...owned],
-        stats:s,
-        updated_at:new Date().toISOString()
-      });
-
-    if(error){
-      console.error(error);
-      $('#authStatus').textContent =
-        'Erreur lors de la sauvegarde en ligne.';
-    }else{
-      $('#authStatus').textContent =
-        'Connecté : collection sauvegardée en ligne.';
-    }
-  }
 }
 
 // Formulaire
@@ -334,152 +738,547 @@ $('#form').innerHTML=FIELDS.map(([k,l])=>`<label>${l}<input id="f_${k}" type="te
  `<label>Édition du jeu<select id="ed">${EDS.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('')}</select></label>`;
 FIELDS.forEach(([k])=>$('#f_'+k).addEventListener('input',e=>{const v=san(e.target.value);if(v!==e.target.value)e.target.value=v;calc();save()}));
 ['#era','#ed'].forEach(s=>$(s).addEventListener('change',()=>{calc();save()}));
-{const o=store.get('fn-test2-owned');if(Array.isArray(o))owned=new Set(o.filter(x=>typeof x==='string'));
- const s=store.get('fn-test2-stats');if(s&&typeof s==='object'){FIELDS.forEach(([k])=>{if(typeof s[k]==='string')$('#f_'+k).value=san(s[k])});if(ERAS.some(e=>e[0]===s.era))$('#era').value=s.era;if(EDS.some(e=>e[0]===s.edition))$('#ed').value=s.edition}}
+$('#playerName').addEventListener('input',()=>{save();calc();renderCompare()});
 
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const id=b.dataset.id;
-  owned.has(id)?owned.delete(id):owned.add(id);b.classList.toggle('on');calc();save();
-  if($('#only').checked)render();else renderTabs()});
+{
+  const o=store.get('fn-test2-owned');if(Array.isArray(o))owned=new Set(o.filter(x=>typeof x==='string'));
+  const fv=store.get('fn-worth-favs');if(Array.isArray(fv))favs=new Set(fv.filter(x=>typeof x==='string'));
+  const ws=store.get('fn-worth-wish');if(Array.isArray(ws))wish=new Set(ws.filter(x=>typeof x==='string'));
+  const s=store.get('fn-test2-stats');if(s&&typeof s==='object'){
+    FIELDS.forEach(([k])=>{if(typeof s[k]==='string')$('#f_'+k).value=san(s[k])});
+    if(ERAS.some(e=>e[0]===s.era))$('#era').value=s.era;
+    if(EDS.some(e=>e[0]===s.edition))$('#ed').value=s.edition;
+    if(typeof s.playerName==='string')$('#playerName').value=s.playerName;
+  }
+  const h=store.get('fn-worth-history');if(Array.isArray(h))history=h;
+}
+
+$('#grid').addEventListener('click',e=>{
+  const favBtn=e.target.closest('[data-fav]');
+  if(favBtn){
+    const id=favBtn.dataset.fav;
+    favs.has(id)?favs.delete(id):favs.add(id);
+    save();render();calc();renderFavorites();
+    return;
+  }
+  const wishBtn=e.target.closest('[data-wish]');
+  if(wishBtn){
+    const id=wishBtn.dataset.wish;
+    wish.has(id)?wish.delete(id):wish.add(id);
+    save();render();calc();renderWishlist();
+    return;
+  }
+  const card=e.target.closest('.item');
+  if(!card)return;
+  const id=card.dataset.id;
+  owned.has(id)?owned.delete(id):owned.add(id);
+  card.classList.toggle('on');
+  calc();save();
+  if($('#only').checked)render();else renderTabs();
+});
+
+$('#neverShopBtn').addEventListener('click',()=>{
+  neverShopOnly=!neverShopOnly;
+  $('#neverShopBtn').classList.toggle('active',neverShopOnly);
+  limit=PAGE;render();
+});
+
+$('#eventBtn').addEventListener('click',()=>{
+  eventOnly=!eventOnly;
+  $('#eventBtn').classList.toggle('active',eventOnly);
+  limit=PAGE;render();
+});
+
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;cat=t.dataset.cat;limit=PAGE;render()});
-['#q','#rar','#seas','#only'].forEach(s=>$(s).addEventListener('input',()=>{limit=PAGE;render()}));
+['#q','#rar','#seas','#only','#onlyFav','#onlyWish','#sortBy'].forEach(s=>$(s).addEventListener('input',()=>{limit=PAGE;render()}));
 $('#chap').addEventListener('input',()=>{fillSeasons();limit=PAGE;render()});
 $('#more').addEventListener('click',()=>{limit+=PAGE;render()});
 $('#all').addEventListener('click',()=>{filtered().forEach(i=>owned.add(i.uid));render();calc();save()});
 $('#none').addEventListener('click',()=>{filtered().forEach(i=>owned.delete(i.uid));render();calc();save()});
 
-// Export image (carte texte)
-$('#png').addEventListener('click',()=>{
-  const r=last||estimate([],readStats()),c=document.createElement('canvas');c.width=680;c.height=420;const x=c.getContext('2d');
-  x.fillStyle='#171a30';x.fillRect(0,0,680,420);x.strokeStyle='#7c5cff';x.lineWidth=4;x.strokeRect(2,2,676,416);
-  x.fillStyle='#9aa0c8';x.font='bold 15px system-ui,sans-serif';x.fillText('VALEUR DE MON COMPTE FORTNITE',28,44);
-  x.fillStyle='#fff';x.font='bold 64px system-ui,sans-serif';x.fillText(eur(r.total),28,118);
-  x.fillStyle='#9aa0c8';x.font='18px system-ui,sans-serif';x.fillText('Fourchette : '+eur(r.low)+' - '+eur(r.high),28,150);
-  x.fillText($('#ownedCount').textContent+' cosmétiques / '+fmt(r.face)+' V-Bucks',28,180);
-  r.top.slice(0,3).forEach((t,k)=>{const y=232+k*48;x.fillStyle='#fff';x.font='bold 20px system-ui,sans-serif';x.fillText(t.item.name.slice(0,34),28,y);
-    x.fillStyle='#9aa0c8';x.font='14px system-ui,sans-serif';x.fillText(t.why.slice(0,60),28,y+20);
-    x.fillStyle='#3ddc97';x.font='bold 20px system-ui,sans-serif';x.textAlign='right';x.fillText(eur(t.value),652,y);x.textAlign='left'});
-  x.fillStyle='#6c7299';x.font='12px system-ui,sans-serif';x.textAlign='center';x.fillText('Estimation indicative / non affilié à Epic Games',340,402);
-  c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='estimation-fortnite.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+/* ========== Outils hors ligne ========== */
+document.querySelectorAll('[data-tool]').forEach(btn=>{
+  btn.addEventListener('click',()=>showTool(btn.dataset.tool));
 });
 
-render();calc();load();
-// Restaurer une session existante au démarrage
-supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    console.error('Erreur de session :', error);
+function renderHistory(){
+  $('#homeHistCount').textContent=history.length;
+  const box=$('#histList');
+  if(!history.length){
+    box.innerHTML='<p class="muted">Aucune estimation enregistrée pour le moment. Ajoutez par exemple « Compte principal » ou « Compte secondaire ».</p>';
     return;
   }
+  box.innerHTML=history.map((entry,idx)=>`
+    <div class="hist-item">
+      <div>
+        <strong>${esc(entry.label||'Estimation #'+(idx+1))}</strong>
+        <span class="pill">${esc(entry.date||'')}</span>
+        <div class="muted">${fmt(entry.count||0)} objets · ${fmt(entry.skinsCount||0)} skins · ${eur(entry.total||0)}</div>
+      </div>
+      <div class="actions">
+        <button class="btn" data-load-hist="${idx}">Charger</button>
+        <button class="btn danger" data-del-hist="${idx}">Supprimer</button>
+      </div>
+    </div>
+  `).join('');
+}
 
-  if (data.session) {
-    loadCloudData();
-  }
-});
-// Création de compte
-$('#signUp').addEventListener('click',async()=>{
-  const email=$('#authEmail').value.trim();
-  const password=$('#authPassword').value;
-
-  const {error}=await supabaseClient.auth.signUp({
-    email,
-    password
-  });
-
-  $('#authStatus').textContent=error
-    ? error.message
-    : 'Inscription effectuée. Vérifie ton e-mail si une confirmation est demandée.';
-});
-
-// Connexion
-$('#signIn').addEventListener('click',async()=>{
-  const email=$('#authEmail').value.trim();
-  const password=$('#authPassword').value;
-
-  const {error}=await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if(error){
-    $('#authStatus').textContent=error.message;
-    return;
-  }
-
-  await loadCloudData();
+$('#saveSnap').addEventListener('click',()=>{
+  const list=[...owned].map(id=>byId.get(id)).filter(Boolean);
+  const st=readStats();
+  const r=estimate(list,st);
+  const custom=$('#snapLabel').value.trim()||$('#playerName').value.trim()||('Estimation #'+(history.length+1));
+  const entry={
+    id:Date.now()+'_'+Math.random().toString(36).slice(2,7),
+    label:custom,
+    date:new Date().toLocaleDateString('fr-FR'),
+    total:r.total,low:r.low,high:r.high,count:r.count,skinsCount:r.skinsCount,
+    owned:[...owned],
+    stats:{era:$('#era').value,edition:$('#ed').value,playerName:$('#playerName').value,...Object.fromEntries(FIELDS.map(([k])=>[k,$('#f_'+k).value]))}
+  };
+  history.unshift(entry);
+  history=history.slice(0,20);
+  store.set('fn-worth-history',history);
+  $('#snapLabel').value='';
+  renderHistory();renderCompare();
 });
 
-// Déconnexion
-$('#signOut').addEventListener('click',async()=>{
-  const {error}=await supabaseClient.auth.signOut();
-
-  $('#authStatus').textContent=error
-    ? error.message
-    : 'Déconnecté. Tes données locales sont conservées.';
-});
-
-// Chargement des données depuis Supabase
-async function loadCloudData(){
-  try {
-    const { data: { user }, error: authError } =
-      await supabaseClient.auth.getUser();
-
-    if (authError) throw authError;
-    if (!user) return;
-
-    const { data, error } = await supabaseClient
-      .from('user_data')
-      .select('owned,stats')
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (data) {
-      owned = new Set(
-        Array.isArray(data.owned) ? data.owned : []
-      );
-
-      if (data.stats) {
-        FIELDS.forEach(([k]) => {
-          if (data.stats[k] !== undefined) {
-            $('#f_'+k).value = san(data.stats[k]);
-          }
-        });
-
-        if (ERAS.some(e => e[0] === data.stats.era)) {
-          $('#era').value = data.stats.era;
-        }
-
-        if (EDS.some(e => e[0] === data.stats.edition)) {
-          $('#ed').value = data.stats.edition;
-        }
-      }
-
-      render();
-      calc();
-
-      $('#authStatus').textContent =
-        'Connecté : collection récupérée depuis le cloud.';
-    } else {
-      $('#authStatus').textContent =
-        'Connecté : aucune collection en ligne pour le moment.';
-
-      await save();
+$('#histList').addEventListener('click',e=>{
+  const loadIdx=e.target.dataset.loadHist;
+  const delIdx=e.target.dataset.delHist;
+  if(loadIdx!==undefined){
+    const entry=history[Number(loadIdx)];
+    if(!entry)return;
+    owned=new Set(Array.isArray(entry.owned)?entry.owned:[]);
+    if(entry.stats){
+      FIELDS.forEach(([k])=>{if(typeof entry.stats[k]==='string')$('#f_'+k).value=san(entry.stats[k])});
+      if(ERAS.some(x=>x[0]===entry.stats.era))$('#era').value=entry.stats.era;
+      if(EDS.some(x=>x[0]===entry.stats.edition))$('#ed').value=entry.stats.edition;
+      if(typeof entry.stats.playerName==='string')$('#playerName').value=entry.stats.playerName;
     }
+    save();render();calc();showPage('estimate');
+  }else if(delIdx!==undefined){
+    history.splice(Number(delIdx),1);
+    store.set('fn-worth-history',history);
+    renderHistory();renderCompare();
+  }
+});
 
-  } catch (error) {
-    console.error('Erreur de chargement Supabase :', error);
-    $('#authStatus').textContent =
-      'Erreur lors du chargement des données.';
+function getProfileSummary(selVal){
+  if(selVal==='current'){
+    const list=[...owned].map(id=>byId.get(id)).filter(Boolean);
+    const r=estimate(list,readStats());
+    return {name:$('#playerName').value.trim()||'Estimation actuelle',total:r.total,count:r.count,skinsCount:r.skinsCount};
+  }
+  const idx=Number(selVal.replace('h_',''));
+  const entry=history[idx];
+  if(!entry)return null;
+  const liveList=(Array.isArray(entry.owned)?entry.owned:[]).map(id=>byId.get(id)).filter(Boolean);
+  const st=entry.stats||{era:'c4plus',edition:'free'};
+  const parsedStats={era:st.era||'c4plus',edition:st.edition||'free'};
+  FIELDS.forEach(([k])=>{parsedStats[k]=num(st[k],LIM[k][0])});
+  const r=byId.size?estimate(liveList,parsedStats):{total:entry.total||0,count:entry.count||0,skinsCount:entry.skinsCount||0};
+  return {name:entry.label||('Profil #'+(idx+1)),total:r.total,count:r.count,skinsCount:r.skinsCount};
+}
+
+function renderCompare(){
+  const selA=$('#cmpA'),selB=$('#cmpB');
+  if(!selA||!selB)return;
+  const prevA=selA.value||'current',prevB=selB.value||(history.length?'h_0':'current');
+  const opts=['<option value="current">Estimation actuelle</option>'].concat(
+    history.map((h,i)=>`<option value="h_${i}">${esc(h.label||'Entrée #'+(i+1))} (${esc(h.date||'')})</option>`)
+  ).join('');
+  selA.innerHTML=opts;selB.innerHTML=opts;
+  selA.value=[...selA.options].some(o=>o.value===prevA)?prevA:'current';
+  selB.value=[...selB.options].some(o=>o.value===prevB)?prevB:'current';
+
+  const a=getProfileSummary(selA.value),b=getProfileSummary(selB.value);
+  if(!a||!b)return;
+  const diff=a.total-b.total;
+  const diffText=diff===0?'Égalité (0 €)':diff>0?`${esc(a.name)} est +${eur(diff)} au-dessus de ${esc(b.name)}`:`${esc(b.name)} est +${eur(Math.abs(diff))} au-dessus de ${esc(a.name)}`;
+
+  $('#cmpResult').innerHTML=`
+    <div class="cmp-col">
+      <div class="muted">Profil A</div>
+      <strong>${esc(a.name)}</strong>
+      <div class="cmp-val">${eur(a.total)}</div>
+      <div class="muted">${fmt(a.count)} cosmétiques · ${fmt(a.skinsCount)} skins</div>
+    </div>
+    <div class="cmp-col">
+      <div class="muted">Profil B</div>
+      <strong>${esc(b.name)}</strong>
+      <div class="cmp-val">${eur(b.total)}</div>
+      <div class="muted">${fmt(b.count)} cosmétiques · ${fmt(b.skinsCount)} skins</div>
+    </div>
+    <div class="muted" style="grid-column:1/-1">${diffText} · Écart d'objets : ${a.count-b.count>=0?'+':''}${a.count-b.count}</div>
+  `;
+}
+['#cmpA','#cmpB'].forEach(s=>$(s).addEventListener('change',renderCompare));
+
+function renderConverter(){
+  const vb=num($('#convVb').value,1e8);
+  const curr=$('#convCurr').value;
+  const pack=$('#convPack').value;
+  const usdRate=1.08;
+  let eurVal=0;
+  if(pack==='auto'){
+    eurVal=vb*(8.99/1000);
+  }else{
+    const packPrices={'1000':8.99,'2800':22.99,'5000':36.99,'13500':89.99};
+    const pSize=Number(pack),pPrice=packPrices[pack]||8.99;
+    eurVal=vb*(pPrice/pSize);
+  }
+  const shown=curr==='USD'?(eurVal*usdRate).toFixed(2)+' $':eurVal.toFixed(2).replace('.',',')+' €';
+  $('#convOut').innerHTML=`<strong>${fmt(vb)} V-Bucks</strong> ≈ <strong>${shown}</strong> <span class="muted">(estimation indicative)</span>`;
+}
+['#convVb','#convCurr','#convPack'].forEach(s=>{
+  $(s).addEventListener('input',e=>{
+    if(s==='#convVb'){const v=san(e.target.value);if(v!==e.target.value)e.target.value=v}
+    renderConverter();
+  });
+  $(s).addEventListener('change',renderConverter);
+});
+
+function renderSimulator(){
+  const addSkins=num($('#simSkins')?.value,5000);
+  const addVb=num($('#simVb')?.value,1e7);
+  const addBp=num($('#simBp')?.value,200);
+  const base=last||estimate([...owned].map(id=>byId.get(id)).filter(Boolean),readStats());
+  const eraMult=ERAS.find(e=>e[0]===$('#era').value)?.[2]||1;
+  const bonus=(addSkins*1200*CFG.vb*CFG.resale*eraMult)+(addVb*CFG.vb*CFG.held)+(addBp*CFG.bp);
+  const simTotal=base.total+bonus;
+  $('#simOut').innerHTML=`
+    <div>Valeur actuelle : <b>${eur(base.total)}</b></div>
+    <div>Gain simulé : <b style="color:var(--ok)">+${eur(bonus)}</b></div>
+    <div style="font-size:1.15rem;margin-top:4px">Nouvelle estimation simulée : <b>${eur(simTotal)}</b></div>
+  `;
+}
+['#simSkins','#simVb','#simBp'].forEach(s=>{
+  $(s).addEventListener('input',e=>{
+    const v=san(e.target.value);if(v!==e.target.value)e.target.value=v;
+    renderSimulator();
+  });
+});
+
+function renderWishlist(){
+  const list=[...wish].map(id=>byId.get(id)).filter(Boolean);
+  const totalWish=list.reduce((s,i)=>s+val(i).value,0);
+  $('#wishSummary').textContent=`${list.length} objet(s) souhaité(s) · Valeur indicative : ${eur(totalWish)}`;
+  $('#wishList').innerHTML=list.length?list.map(i=>`
+    <div class="hist-item">
+      <div><strong>${esc(i.name)}</strong> <span class="muted">(${esc(catLabel(i.type))} · ${eur(val(i).value)})</span></div>
+      <button class="btn" data-rem-wish="${esc(i.uid)}">Retirer</button>
+    </div>
+  `).join(''):'<p class="muted">Cliquez sur ♡ sur une carte dans l\'onglet Estimation pour ajouter un souhait.</p>';
+}
+$('#wishList').addEventListener('click',e=>{
+  const id=e.target.dataset.remWish;
+  if(!id)return;
+  wish.delete(id);save();render();calc();renderWishlist();
+});
+
+function renderFavorites(){
+  const list=[...favs].map(id=>byId.get(id)).filter(Boolean);
+  $('#favList').innerHTML=list.length?list.map(i=>`
+    <div class="hist-item">
+      <div><strong>${esc(i.name)}</strong> <span class="muted">(${esc(catLabel(i.type))} · ${eur(val(i).value)})</span></div>
+      <button class="btn" data-rem-fav="${esc(i.uid)}">Retirer</button>
+    </div>
+  `).join(''):'<p class="muted">Cliquez sur ☆ sur une carte dans l\'onglet Estimation pour épingler un favori.</p>';
+}
+$('#favList').addEventListener('click',e=>{
+  const id=e.target.dataset.remFav;
+  if(!id)return;
+  favs.delete(id);save();render();calc();renderFavorites();
+});
+
+/* ========== Carte Canvas avec skin le plus cher & Partage image ========== */
+function pickTopSkinRandom(){
+  const ownedSkins=[...owned].map(id=>byId.get(id)).filter(i=>i&&i.type==='outfit');
+  if(!ownedSkins.length)return null;
+  const scored=ownedSkins.map(skin=>({skin,v:val(skin).value}));
+  const maxV=Math.max(...scored.map(x=>x.v));
+  const tied=scored.filter(x=>Math.abs(x.v-maxV)<0.01);
+  const chosen=tied[Math.floor(Math.random()*tied.length)];
+  return chosen?{item:chosen.skin,value:chosen.v}:null;
+}
+
+function loadCorsImage(url, timeoutMs=3500){
+  return new Promise(resolve=>{
+    if(!url)return resolve(null);
+    const img=new Image();
+    img.crossOrigin='anonymous';
+    let done=false;
+    const finish=valImg=>{if(!done){done=true;clearTimeout(timer);resolve(valImg)}};
+    const timer=setTimeout(()=>finish(null),timeoutMs);
+    img.onload=()=>finish(img.naturalWidth>0?img:null);
+    img.onerror=()=>finish(null);
+    img.src=url;
+  });
+}
+
+function roundRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+async function buildCardCanvas(){
+  const r=last||estimate([],readStats());
+  const selectedCount=Number($('#ownedCount').textContent)||r.count||0;
+  const topSkin=pickTopSkinRandom();
+  const skinImg=topSkin?.item?.icon?await loadCorsImage(topSkin.item.icon):null;
+
+  const theme=document.documentElement.getAttribute('data-theme')||'neon';
+  const accent=theme==='classic'?'#2b7fff':theme==='og'?'#ff4fd8':'#7c5cff';
+  const bg=theme==='classic'?'#132035':theme==='og'?'#231938':'#171a30';
+  const skinColor=topSkin?colorOf(topSkin.item):accent;
+
+  const c=document.createElement('canvas');c.width=720;c.height=440;const x=c.getContext('2d');
+  x.fillStyle=bg;x.fillRect(0,0,720,440);
+  x.strokeStyle=accent;x.lineWidth=4;x.strokeRect(2,2,716,436);
+
+  const boxX=28,boxY=32,boxW=200,boxH=280;
+  roundRectPath(x,boxX,boxY,boxW,boxH,16);
+  x.save();
+  x.clip();
+  x.fillStyle=skinColor+'26';
+  x.fillRect(boxX,boxY,boxW,boxH);
+  if(skinImg){
+    x.drawImage(skinImg,boxX,boxY+14,boxW,boxW);
+  }else{
+    x.fillStyle=skinColor;
+    x.font='bold 18px system-ui,sans-serif';
+    x.textAlign='center';
+    x.fillText(topSkin?topSkin.item.name.slice(0,18):'AUCUN SKIN',boxX+boxW/2,boxY+115);
+    x.textAlign='left';
+  }
+  x.fillStyle='rgba(10,13,26,0.9)';
+  x.fillRect(boxX,boxY+boxW+8,boxW,boxH-(boxW+8));
+  x.fillStyle='#9aa0c8';x.font='bold 11px system-ui,sans-serif';
+  x.fillText('SKIN LE PLUS CHER',boxX+12,boxY+boxW+28);
+  x.fillStyle='#ffffff';x.font='bold 15px system-ui,sans-serif';
+  x.fillText(topSkin?topSkin.item.name.slice(0,20):'Aucun skin coché',boxX+12,boxY+boxW+48);
+  x.fillStyle='#3ddc97';x.font='bold 13px system-ui,sans-serif';
+  x.fillText(topSkin?eur(topSkin.value):'0 €',boxX+12,boxY+boxW+66);
+  x.restore();
+  x.strokeStyle=skinColor;x.lineWidth=2.5;
+  roundRectPath(x,boxX,boxY,boxW,boxH,16);x.stroke();
+
+  const rx=252;
+  x.fillStyle='#9aa0c8';x.font='bold 14px system-ui,sans-serif';
+  x.fillText('FN WORTH · ESTIMATION',rx,52);
+
+  x.fillStyle='#ffffff';x.font='bold 56px system-ui,sans-serif';
+  x.fillText(eur(r.total),rx,114);
+
+  x.fillStyle='#e9ebff';x.font='18px system-ui,sans-serif';
+  x.fillText('Fourchette : '+eur(r.low)+' - '+eur(r.high),rx,154);
+
+  x.fillStyle='#9aa0c8';x.font='18px system-ui,sans-serif';
+  x.fillText('Cosmétiques sélectionnés : '+fmt(selectedCount),rx,190);
+
+  if(topSkin){
+    x.fillStyle='#e9ebff';x.font='15px system-ui,sans-serif';
+    x.fillText('Skin vedette : '+topSkin.item.name.slice(0,32),rx,232);
+  }
+
+  x.fillStyle='#b8bede';x.font='bold 14px system-ui,sans-serif';x.textAlign='center';
+  x.fillText('(Estimation indicative, non affilié à l\'éditeur du jeu)',360,398);
+  x.textAlign='left';
+  return c;
+}
+
+function canvasToBlob(c){
+  return new Promise(resolve=>c.toBlob(b=>resolve(b||null),'image/png'));
+}
+
+async function downloadCardPng(){
+  const c=await buildCardCanvas();
+  const b=await canvasToBlob(c);
+  if(!b)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='estimation-fn.png';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onloadend=()=>{
+      const res=String(reader.result||'');
+      resolve(res.includes(',')?res.split(',')[1]:res);
+    };
+    reader.onerror=reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function shareEstimate(){
+  const c=await buildCardCanvas();
+  const blob=await canvasToBlob(c);
+  if(!blob){
+    $('#shareStatus').textContent='Impossible de générer l’image.';
+    return;
+  }
+  const fileName='fn-worth-estimation.png';
+  const file=new File([blob],fileName,{type:'image/png'});
+  const capShare=window.Capacitor?.Plugins?.Share;
+  const capFiles=window.Capacitor?.Plugins?.Filesystem;
+
+  try{
+    if(capShare&&typeof capShare.share==='function'&&capFiles&&typeof capFiles.writeFile==='function'){
+      const base64=await blobToBase64(blob);
+      const saved=await capFiles.writeFile({path:fileName,data:base64,directory:'CACHE'});
+      await capShare.share({
+        title:'FN Worth',
+        files:[saved.uri],
+        dialogTitle:'Partager mon estimation FN Worth'
+      });
+      $('#shareStatus').textContent='Image partagée via Android.';
+      return;
+    }
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+      await navigator.share({title:'FN Worth',files:[file]});
+      $('#shareStatus').textContent='Image partagée.';
+      return;
+    }
+    await downloadCardPng();
+    $('#shareStatus').textContent='Partage direct d’image indisponible ici : carte PNG téléchargée.';
+  }catch{
+    $('#shareStatus').textContent='Partage annulé ou indisponible sur cet appareil.';
   }
 }
 
-</script>
-    <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js")
-      .then(() => console.log("Fortnite Worth : service worker activé"))
-      .catch((error) => console.error("Erreur service worker :", error));
+$('#png').addEventListener('click',downloadCardPng);
+$('#homePngBtn').addEventListener('click',downloadCardPng);
+$('#shareBtn').addEventListener('click',shareEstimate);
+$('#homeShareBtn').addEventListener('click',shareEstimate);
+
+render();calc();load();renderHistory();renderConverter();renderSimulator();renderWishlist();renderFavorites();
+
+// Sauvegarde / Import / Code de transfert
+function buildPayload(){
+  return {
+    owned: [...owned],
+    favs: [...favs],
+    wish: [...wish],
+    stats: { era: $('#era').value, edition: $('#ed').value, playerName: $('#playerName').value, ...Object.fromEntries(FIELDS.map(([k]) => [k, $('#f_' + k).value])) },
+    history,
+    theme: document.documentElement.getAttribute('data-theme') || 'neon',
+    zoom: zoomPct,
+    exportedAt: new Date().toISOString()
+  };
+}
+function applyPayload(data){
+  if (Array.isArray(data.owned)) owned = new Set(data.owned.filter(x => typeof x === 'string'));
+  if (Array.isArray(data.favs)) favs = new Set(data.favs.filter(x => typeof x === 'string'));
+  if (Array.isArray(data.wish)) wish = new Set(data.wish.filter(x => typeof x === 'string'));
+  if (data.stats && typeof data.stats === 'object') {
+    FIELDS.forEach(([k]) => { if (typeof data.stats[k] === 'string') $('#f_' + k).value = san(data.stats[k]); });
+    if (ERAS.some(x => x[0] === data.stats.era)) $('#era').value = data.stats.era;
+    if (EDS.some(x => x[0] === data.stats.edition)) $('#ed').value = data.stats.edition;
+    if (typeof data.stats.playerName === 'string') $('#playerName').value = data.stats.playerName;
+  }
+  if (Array.isArray(data.history)) {
+    history = data.history.slice(0, 20);
+    store.set('fn-worth-history', history);
+  }
+  if (typeof data.theme === 'string') applyTheme(data.theme);
+  if (typeof data.zoom === 'number') applyZoom(data.zoom);
+  save(); render(); calc(); renderHistory(); renderCompare(); renderWishlist(); renderFavorites();
+}
+
+const syncModal = document.getElementById('syncModal');
+const legalModal = document.getElementById('legalModal');
+document.getElementById('syncBtn').addEventListener('click', () => syncModal.showModal());
+document.getElementById('closeSync').addEventListener('click', () => syncModal.close());
+document.getElementById('openLegal').addEventListener('click', () => legalModal.showModal());
+document.getElementById('aboutBtn').addEventListener('click', () => legalModal.showModal());
+document.getElementById('closeLegal').addEventListener('click', () => legalModal.close());
+
+document.getElementById('exportSave').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fn-worth-sauvegarde.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  document.getElementById('syncMsg').textContent = 'Sauvegarde exportée !';
+});
+
+document.getElementById('importSave').addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      applyPayload(JSON.parse(String(reader.result)));
+      document.getElementById('syncMsg').textContent = 'Sauvegarde importée avec succès !';
+    } catch {
+      document.getElementById('syncMsg').textContent = 'Fichier invalide.';
+    }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('genCodeBtn').addEventListener('click', async () => {
+  try {
+    const json = JSON.stringify(buildPayload());
+    const code = btoa(unescape(encodeURIComponent(json)));
+    document.getElementById('syncCode').value = code;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(code);
+      document.getElementById('syncMsg').textContent = 'Code généré et copié ! Colle-le dans l\'application.';
+    } else {
+      document.getElementById('syncMsg').textContent = 'Code généré ! Sélectionne et copie-le.';
+    }
+  } catch {
+    document.getElementById('syncMsg').textContent = 'Impossible de générer le code.';
+  }
+});
+
+document.getElementById('applyCodeBtn').addEventListener('click', () => {
+  const raw = document.getElementById('syncCode').value.trim();
+  if (!raw) {
+    document.getElementById('syncMsg').textContent = 'Colle un code de transfert d\'abord.';
+    return;
+  }
+  try {
+    const json = decodeURIComponent(escape(atob(raw)));
+    applyPayload(JSON.parse(json));
+    document.getElementById('syncMsg').textContent = 'Casier importé depuis le code !';
+  } catch {
+    document.getElementById('syncMsg').textContent = 'Code invalide ou incomplet.';
+  }
+});
+
+// PWA : bouton d'installation + Service Worker
+let deferredPrompt = null;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBtn) installBtn.hidden = false;
+});
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.hidden = true;
+  });
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
 </script>

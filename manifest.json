@@ -1,0 +1,19 @@
+{
+  "name": "FN Worth — Estimateur de compte",
+  "short_name": "FN Worth",
+  "description": "Estimez gratuitement la valeur de votre compte FN : skins, cosmétiques, statistiques et export en image.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1020",
+  "theme_color": "#7c5cff",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
