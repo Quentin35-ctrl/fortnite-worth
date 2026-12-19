@@ -59,6 +59,7 @@ textarea{width:100%;min-height:80px;resize:vertical;font-size:.8rem}
 .mini-btn{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:6px;padding:2px 5px;font-size:.65rem;cursor:pointer;line-height:1.2}
 .mini-btn.fav{border-color:#f5a623;color:#ffd24a}
 .mini-btn.wish{border-color:var(--acc);color:#c5b8ff}
+.empty-box{grid-column:1/-1;padding:16px;border:1px dashed var(--line);border-radius:12px;background:var(--card2);text-align:center}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:520px){.form{grid-template-columns:1fr}}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}
@@ -445,14 +446,14 @@ const num=(v,max)=>{const n=parseInt(String(v??'').replace(/[\s\u00A0\u202F]/g,'
 const fmt=n=>String(Math.round(Math.max(0,fin(n)))).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0');
 const eur=n=>fmt(n)+' €';
 
-function estimate(list,st){
+function estimate(list,st,uncheckedCount=0){
   const era=ERAS.find(e=>e[0]===st.era)||ERAS[4],ed=EDS.find(e=>e[0]===st.edition)||EDS[0],d=list.map(i=>val(i)).sort((a,b)=>b.value-a.value);
   const cos=d.reduce((s,x)=>s+x.value,0)*era[2],vb=st.vbucks*CFG.vb*CFG.held,bp=st.bp*CFG.bp+(st.bpTier||0)*.04,
     exclusive=(st.platformExclusive||0)*1.5+(st.twitchPrime||0)*2+(st.earlyAccess||0)*1.5+(st.promo||0),
     sv=st.level*CFG.lvl+Math.min(st.wins*CFG.win,CFG.winCap),edv=ed[2];
   const total=Math.max(0,fin(cos+vb+bp+exclusive+sv+edv));
   const skinsCount=list.filter(x=>x.type==='outfit').length;
-  return{total,low:total*CFG.low,high:total*CFG.high,cos,vb,bp,exclusive,sv,edv,era:era[2],face:d.reduce((s,x)=>s+x.vb,0),top:d.slice(0,5),count:list.length,skinsCount};
+  return{total,low:total*CFG.low,high:total*CFG.high,cos,vb,bp,exclusive,sv,edv,era:era[2],face:d.reduce((s,x)=>s+x.vb,0),top:d.slice(0,5),count:list.length,skinsCount,uncheckedCount};
 }
 
 /* ========== Données : catalogue complet en direct ========== */
@@ -517,6 +518,7 @@ const DEMO=[
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let items=[],byId=new Map(),owned=new Set(),favs=new Set(),wish=new Set(),cat='outfit',cats=[],limit=150,last=null,history=[],neverShopOnly=false,eventOnly=false;
 const PAGE=150;
+const CATALOG_TTL_MS=6*60*60*1000;
 const store={
   get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
@@ -603,6 +605,7 @@ applyTheme(store.get('fn-worth-theme')||'neon');
 
 function setItems(list,msg,demo){
   items=list.map(i=>({...i,_v:val(i).value}));byId=new Map(items.map(i=>[i.uid,i]));
+  if(!demo)store.set('fn-worth-catalog-ts',Date.now());
   const c={};items.forEach(i=>c[i.type]=(c[i.type]||0)+1);
   cats=Object.keys(c).sort((a,b)=>{const x=ORDER.indexOf(a),y=ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b)}).map(k=>[k,catLabel(k),c[k]]);
   if(!cats.some(x=>x[0]===cat))cat=cats[0]?cats[0][0]:'';
@@ -619,7 +622,10 @@ function fillSeasons(){
   const ch=$('#chap').value,s=ch?[...new Set(items.filter(i=>String(i.chapter)===ch&&i.season).map(i=>i.season))].sort((a,b)=>(parseInt(a,10)||99)-(parseInt(b,10)||99)):[];
   $('#seas').innerHTML='<option value="">Toutes saisons</option>'+s.map(x=>`<option value="${esc(x)}">Saison ${esc(x)}</option>`).join('');$('#seas').disabled=!ch;
 }
+let loadingCatalog=false;
 async function load(force=false){
+  if(loadingCatalog)return;
+  loadingCatalog=true;
   const btn=$('#refreshBtn');
   if(btn){btn.disabled=true;btn.textContent='Actualisation...'}
   try{
@@ -629,10 +635,38 @@ async function load(force=false){
   }catch{
     setItems(DEMO,'Mode démo : impossible de joindre le catalogue en ligne (hors ligne ou bloqué). Données d\'exemple uniquement.',true);
   }finally{
+    loadingCatalog=false;
     if(btn){btn.disabled=false;btn.textContent='Actualiser le catalogue'}
   }
 }
+function maybeAutoRefreshCatalog(){
+  const lastTs=Number(store.get('fn-worth-catalog-ts')||0);
+  if(navigator.onLine&&Date.now()-lastTs>CATALOG_TTL_MS){
+    load(true);
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')maybeAutoRefreshCatalog();
+});
+window.addEventListener('online',maybeAutoRefreshCatalog);
 $('#refreshBtn').addEventListener('click',()=>load(true));
+
+function resetFilters(){
+  $('#q').value='';
+  $('#rar').value='';
+  $('#chap').value='';
+  fillSeasons();
+  $('#seas').value='';
+  $('#only').checked=false;
+  $('#onlyFav').checked=false;
+  $('#onlyWish').checked=false;
+  neverShopOnly=false;
+  eventOnly=false;
+  $('#neverShopBtn').classList.remove('active');
+  $('#eventBtn').classList.remove('active');
+  limit=PAGE;
+  render();
+}
 
 function filtered(){
   const n=$('#q').value.trim().toLowerCase(),r=$('#rar').value,ch=$('#chap').value,se=$('#seas').value;
@@ -663,6 +697,10 @@ function renderTabs(){
 }
 function render(){
   const f=filtered();$('#nres').textContent=f.length+' résultats';
+  const queryTxt=$('#q').value.trim();
+  const emptyHtml=queryTxt
+    ?`<div class="empty-box"><div><strong>Cosmétique inconnu ou arrive bientôt</strong> pour « ${esc(queryTxt)} ».</div><div class="muted" style="margin:6px 0 10px">Vérifiez l'orthographe, actualisez le catalogue ou réinitialisez les filtres.</div><button type="button" class="btn" id="resetFiltersEmpty">Réinitialiser les filtres</button></div>`
+    :`<div class="empty-box"><div>Aucun objet ne correspond aux filtres actifs.</div><button type="button" class="btn" id="resetFiltersEmpty" style="margin-top:8px">Réinitialiser les filtres</button></div>`;
   $('#grid').innerHTML=f.slice(0,limit).map(i=>{
     const c=colorOf(i);
     const isFav=favs.has(i.uid);
@@ -677,7 +715,9 @@ function render(){
         <button type="button" class="mini-btn${isWish?' wish':''}" data-wish="${esc(i.uid)}" title="Liste de souhaits">${isWish?'♥':'♡'}</button>
       </div>
     </div>`;
-  }).join('')||'<p class="muted">Aucun objet ne correspond aux filtres.</p>';
+  }).join('')||emptyHtml;
+  const resetBtn=$('#resetFiltersEmpty');
+  if(resetBtn)resetBtn.addEventListener('click',resetFilters);
   const m=$('#more');m.hidden=f.length<=limit;m.textContent='Afficher plus ('+(f.length-limit)+' restants)';renderTabs();
 }
 
@@ -704,18 +744,22 @@ function renderBreakdowns(list){
 
 function readStats(){const s={era:$('#era').value,edition:$('#ed').value};FIELDS.forEach(([k])=>{s[k]=num($('#f_'+k).value,LIM[k][0])});return s}
 function calc(){
-  const list=[...owned].map(id=>byId.get(id)).filter(Boolean);
-  $('#ownedCount').textContent=list.length;
+  const ownedIds=[...owned];
+  const list=ownedIds.map(id=>byId.get(id)).filter(Boolean);
+  const uncheckedCount=byId.size?Math.max(0,ownedIds.length-list.length):0;
+  $('#ownedCount').textContent=ownedIds.length;
   $('#favCount').textContent=favs.size;
   $('#wishCount').textContent=wish.size;
-  $('#homeOwnedCount').textContent=list.length;
+  $('#homeOwnedCount').textContent=ownedIds.length;
   $('#homeWishCount').textContent=wish.size;
   const pseudo=$('#playerName').value.trim();
   $('#homeProfileLabel').textContent=pseudo?`Profil : ${pseudo}`:'Profil : non défini';
-  const r=last=estimate(list,readStats());
+  const r=last=estimate(list,readStats(),uncheckedCount);
   $('#total').textContent=eur(r.total);$('#range').textContent='Fourchette : '+eur(r.low)+' - '+eur(r.high);
-  $('#rows').innerHTML=[['Cosmétiques (x'+r.era+' ancienneté)',r.cos],['Édition du jeu',r.edv],['V-Bucks dispo',r.vb],['Passes de Combat / progression',r.bp],['Exclusivités déclarées',r.exclusive],['Niveau / victoires',r.sv]].map(([l,v])=>`<div class="row"><span>${l}</span><b>${eur(v)}</b></div>`).join('');
-  $('#face').textContent='Valeur boutique cumulée des objets cochés : '+fmt(r.face)+' V-Bucks.';
+  const rows=[['Cosmétiques (x'+r.era+' ancienneté)',r.cos],['Édition du jeu',r.edv],['V-Bucks dispo',r.vb],['Passes de Combat / progression',r.bp],['Exclusivités déclarées',r.exclusive],['Niveau / victoires',r.sv]];
+  if(uncheckedCount>0)rows.push(['À vérifier / non chiffré',uncheckedCount+' objet(s)']);
+  $('#rows').innerHTML=rows.map(([l,v])=>`<div class="row"><span>${l}</span><b>${typeof v==='number'?eur(v):esc(v)}</b></div>`).join('');
+  $('#face').textContent='Valeur boutique cumulée des objets cochés : '+fmt(r.face)+' V-Bucks.'+(uncheckedCount>0?` (${uncheckedCount} objet(s) absent(s) du catalogue actuel).`:'');
   $('#top').innerHTML=r.top.map(t=>`<li><b>${esc(t.item.name)}</b> - ${eur(t.value)} <span class="muted">(x${t.mult.toFixed(2)} / ${esc(t.why)})</span></li>`).join('')||'<li class="muted">Cochez des cosmétiques.</li>';
   renderBreakdowns(list);
   renderCompare();
